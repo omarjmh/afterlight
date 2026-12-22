@@ -1,0 +1,4 @@
+{"type":"question","text":"Split a $96 dinner with 20% tip among four people. What if more join?"}
+{"type":"text","text":"The $19.20 tip brings the total to $115.20. Four people pay $28.80 each. If the bill stays the same, doubling the group halves each share."}
+{"type":"range","id":"x","label":"People","min":4,"max":16,"step":1,"value":4,"unit":""}
+{"type":"value","label":"Per person, rounded to cents","expr":["/",115.2,"x"],"unit":"$","digits":2}

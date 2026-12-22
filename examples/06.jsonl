@@ -1,0 +1,4 @@
+{"type":"question","text":"What happens if 100 bacteria double every hour for 8 hours?"}
+{"type":"text","text":"After 8 doublings you have 25,600 bacteria. Half of that total comes from the last doubling alone."}
+{"type":"range","id":"x","label":"Completed hours","min":0,"max":8,"step":1,"value":8,"unit":"h"}
+{"type":"value","label":"Bacteria","expr":["*",100,["^",2,"x"]],"unit":"","digits":0}

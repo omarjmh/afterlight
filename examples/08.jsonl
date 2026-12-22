@@ -1,0 +1,6 @@
+{"type":"question","text":"Compare buying a $120 pass to paying $8 per visit for up to 30 visits."}
+{"type":"text","text":"At 15 visits both cost $120. Pay per visit for 14 or fewer. From visit 16 onward the pass saves you $8 for each extra visit."}
+{"type":"range","id":"x","label":"Visits","min":0,"max":30,"step":1,"value":15,"unit":""}
+{"type":"value","label":"Pay per visit","expr":["*",8,"x"],"unit":"$","digits":0}
+{"type":"value","label":"Pass","expr":120,"unit":"$","digits":0}
+{"type":"value","label":"Savings with pass (negative means extra cost)","expr":["-",["*",8,"x"],120],"unit":"$","digits":0}

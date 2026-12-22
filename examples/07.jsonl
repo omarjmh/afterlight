@@ -1,0 +1,5 @@
+{"type":"question","text":"Show me how distance changes at a constant 70 km/h for up to 6 hours."}
+{"type":"text","text":"Every hour adds 70 km, so 6 hours covers 420 km. Every half hour adds 35 km."}
+{"type":"range","id":"x","label":"Travel time","min":0,"max":6,"step":0.1,"value":6,"unit":"h"}
+{"type":"value","label":"Distance","expr":["*",70,"x"],"unit":"km","digits":0}
+{"type":"plot","label":"Distance (km) over time (h)","x":"x","expr":["*",70,"x"]}

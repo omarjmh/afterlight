@@ -1,0 +1,5 @@
+{"type":"question","text":"A 3D printer uses 14 g per piece and 30 g for setup. How many pieces from a 1 kg spool if I change the weight per piece?"}
+{"type":"text","text":"One setup leaves 970 g for printing. At 14 g each, you can print 69 complete pieces with 4 g left. Reduce each piece to 13 g and you get 74 pieces."}
+{"type":"range","id":"x","label":"Weight per piece","min":1,"max":100,"step":1,"value":14,"unit":"g"}
+{"type":"value","label":"Complete pieces","expr":["floor",["/",970,"x"]],"unit":"","digits":0}
+{"type":"value","label":"Filament left","expr":["-",970,["*","x",["floor",["/",970,"x"]]]],"unit":"g","digits":0}

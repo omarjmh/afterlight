@@ -1,0 +1,3 @@
+{"type":"question","text":"My sofa is 3 m from the window. At 28 degrees above the horizon, will the sun reach the seat?"}
+{"type":"text","text":"Yes, sunlight reaches about 3.67 m into the room at seat height, lighting the first 67 cm of the seat. This assumes sunlight comes straight toward the window, perpendicular to it in plan view, with unobstructed glass from 0.85 to 2.4 m above the floor and a flat, 1 m deep seat 0.45 m high."}
+{"type":"room","angle":28,"distance":3}

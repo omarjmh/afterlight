@@ -1,0 +1,5 @@
+{"type":"question","text":"At 12,000 steps, what distance do I cover for different stride lengths?"}
+{"type":"text","text":"A full stride goes from one foot landing to that same foot landing again. That's two steps, so 12,000 steps make 6,000 strides. A 150 cm stride gives 9 km. If your tracker reports length per step, double it for this slider."}
+{"type":"range","id":"x","label":"Full stride length","min":60,"max":240,"step":1,"value":150,"unit":"cm"}
+{"type":"value","label":"Length per step","expr":["/","x",2],"unit":"cm","digits":1}
+{"type":"value","label":"Distance","expr":["*",0.06,"x"],"unit":"km","digits":2}
