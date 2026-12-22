@@ -6,7 +6,12 @@ const dir = process.argv[2]
 if (!dir) throw Error('Supply a new output folder')
 const read = path => readFileSync(new URL(path, import.meta.url),'utf8')
 mkdirSync(dir)
-for (const name of ['plugin.json','plugin.ts','worker.ts','web.tsx','renderer.ts','offer.ts',
+// The Git plugin lives at the repo root. Flatten just its local imports
+// for the self-contained ZIP, where core and renderer files are siblings.
+for (const name of ['plugin.json','plugin.ts','worker.ts','web.tsx']) {
+  writeFileSync(join(dir,name),read('./'+name).replace(/from "\.\/(?:core|roam)\//g, 'from "./'))
+}
+for (const name of ['renderer.ts','offer.ts',
   'calc.d.ts','visual.d.ts','shared.d.ts','package.json','tsconfig.json','README.md']) {
   writeFileSync(join(dir,name),read('./roam/'+name))
 }

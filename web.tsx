@@ -1,8 +1,8 @@
 import { defineFacet } from "@earendil-works/pi-roam/v1";
 import { type ToolCall, toolCard } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { blocksFor } from "./blocks.ts";
-import { mountAnswer } from "./renderer.ts";
+import { blocksFor } from "./core/blocks.ts";
+import { mountAnswer } from "./roam/renderer.ts";
 
 export default defineFacet((_host, self) => {
 	toolCard(self, "afterlight", { result: Panel });

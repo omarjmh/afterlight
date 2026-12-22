@@ -1,9 +1,9 @@
 import { checkValue, defineFacet, int, num, obj, oneOf, opt, type Static, str } from "@earendil-works/pi-roam/v1";
 import { defineExtension, GenerationTask, hook, section } from "@earendil-works/pi-roam/v1/worker";
 import { defineTool, HarnessPlugins } from "@earendil-works/pi-roam/v1/worker/harness";
-import { description, instructions } from "./prompts.mjs";
-import { afterlightOffer } from "./offer.ts";
-import { blocksFor } from "./blocks.ts";
+import { description, instructions } from "./core/prompts.mjs";
+import { afterlightOffer } from "./roam/offer.ts";
+import { blocksFor } from "./core/blocks.ts";
 import { afterlightPlugin } from "./plugin.ts";
 
 const parameters = obj({

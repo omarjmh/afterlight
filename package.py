@@ -16,9 +16,10 @@ COMMON = [
 ]
 EXTRAS = [
     "QUICKSTART.md", "prepare-roam.mjs", "package.py",
-    *("roam/" + file for file in ("README.md", "blocks.ts", "prompts.mjs", "calc.d.ts", "inline.css", "package.json",
-                                    "offer.ts", "plugin.json", "plugin.ts", "renderer.ts", "shared.d.ts",
-                                    "tsconfig.json", "visual.d.ts", "web.tsx", "worker.ts")),
+    "plugin.json", "plugin.ts", "web.tsx", "worker.ts", "tsconfig.json",
+    *("roam/" + file for file in ("README.md", "calc.d.ts", "inline.css", "package.json",
+                                    "offer.ts", "renderer.ts", "shared.d.ts",
+                                    "tsconfig.json", "visual.d.ts")),
     *("mcp/" + file for file in ("README.md", "package.json", "package-lock.json",
                                    "server.mjs", "server.test.mjs", "view.css", "view.js")),
     *("pi-extension/" + file for file in ("README.md", "index.ts", "test/provider.ts", "test/pty_test.py")),
@@ -44,10 +45,15 @@ def main():
     if (ROOT / "LICENSE").is_file():
         common["LICENSE"] = (ROOT / "LICENSE").read_bytes()
     skill_package = json.loads(common["package.json"])
-    skill_package.pop("chord")  # Only the checkout and full kit include the Roam plugin.
+    # The portable HTML skill has no Roam dependencies.
+    skill_package.pop("peerDependencies")
+    skill_package.pop("devDependencies")
     pack("intelligent-ui.zip", "intelligent-ui",
          {**common, "package.json": json.dumps(skill_package, indent=2).encode() + b"\n"})
     kit = {**common, **{file: (ROOT / file).read_bytes() for file in EXTRAS}}
+    # Pi Roam requires a README next to the manifest. The kit guide uses
+    # paths bundled in this archive and needs no repository-only images.
+    kit["README.md"] = kit["QUICKSTART.md"]
     with tempfile.TemporaryDirectory() as tmp:
         plugin = Path(tmp) / "afterlight"
         subprocess.run(["node", "prepare-roam.mjs", plugin], cwd=ROOT, check=True)
