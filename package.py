@@ -51,6 +51,9 @@ def main():
     pack("intelligent-ui.zip", "intelligent-ui",
          {**common, "package.json": json.dumps(skill_package, indent=2).encode() + b"\n"})
     kit = {**common, **{file: (ROOT / file).read_bytes() for file in EXTRAS}}
+    # Pi Roam requires a README next to the manifest. The kit guide uses
+    # paths bundled in this archive and needs no repository-only images.
+    kit["README.md"] = kit["QUICKSTART.md"]
     with tempfile.TemporaryDirectory() as tmp:
         plugin = Path(tmp) / "afterlight"
         subprocess.run(["node", "prepare-roam.mjs", plugin], cwd=ROOT, check=True)

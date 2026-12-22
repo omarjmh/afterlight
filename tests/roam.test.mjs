@@ -29,6 +29,7 @@ describe('packaged Roam plugin', () => {
   after(() => { if (temp) rmSync(temp, { recursive: true, force: true }) })
 
   test('ships both facets, the shared validator and the complete renderer', async () => {
+    assert.match(source('README.md'), /^# Afterlight\n/)
     const manifest = JSON.parse(source('plugin.json'))
     assert.equal(manifest.name, 'afterlight.answers')
     assert.ok(manifest.title && manifest.description)

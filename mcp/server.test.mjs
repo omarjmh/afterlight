@@ -63,6 +63,7 @@ test('sandboxed app handshake, replay, editing, cancellation and phone width',
     page.on('pageerror', err => errors.push(err.message))
     page.on('request', req => errors.push(req.url()))
     const bridgeBundle = await build({
+      tsconfigRaw: {}, // This browser bundle runs independently of the Pi Roam SDK.
       entryPoints: ['@modelcontextprotocol/ext-apps/app-bridge'],
       absWorkingDir: import.meta.dirname, bundle: true, write: false, platform: 'browser',
       globalName: 'hostSDK', format: 'iife', minify: true

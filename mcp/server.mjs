@@ -14,6 +14,7 @@ async function view() {
   const css = ['../src/style.css', '../src/room.css', '../src/wildfire.css', '../roam/inline.css', './view.css'].map(read).join('\n')
   const contents = ['../src/sky.js', '../src/room.js', '../src/wildfire.js', '../src/runtime.js', './view.js'].map(read).join('\n')
   const result = await build({
+    tsconfigRaw: {}, // This browser bundle runs independently of the Pi Roam SDK.
     stdin: { contents, resolveDir: import.meta.dirname, sourcefile: 'afterlight.js' },
     bundle: true, platform: 'browser', write: false, minify: true, logLevel: 'silent'
   })
