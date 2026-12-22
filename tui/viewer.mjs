@@ -1,5 +1,14 @@
 import { createChart, Slider, text, truncate, widthOf } from 'tui'
-import { blocksFor, calc, format } from '../core/index.mjs'
+import { blocksFor, calc, format, summarize } from '../core/index.mjs'
+import { skyViewer } from './sky.mjs'
+
+export function terminalScene(input) {
+  if (input?.scene !== 'sky') return mathScene(input)
+  const [sky] = blocksFor(input)
+  // The shared slider grid tolerates floating-point noise. Here we need whole minutes.
+  if (!Number.isInteger(sky.minutes)) throw Error('Expected whole minutes')
+  return { type: 'sky', initial: sky.minutes, summary: minutes => summarize({ scene: 'sky', minutes }) }
+}
 
 export function mathScene(input) {
   const [range, output] = blocksFor(input)
@@ -26,6 +35,7 @@ export function mathScene(input) {
 }
 
 export function viewer(scene, quit) {
+  if (scene.type === 'sky') return skyViewer(scene.initial, quit)
   const { range, output, y, inputAt, resultAt, curve, low, high, initial } = scene
   const { min, max, step } = range
   let value = initial

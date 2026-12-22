@@ -25,10 +25,12 @@ export const inputSchema = {
   additionalProperties: false
 }
 
+export function skyDegrees(minutes) { return minutes * 360 / 1436.07 }
+
 export function summarize(input) {
   const [scene, result] = blocksFor(input)
   if (scene.type === 'sky') {
-    const angle = (scene.minutes * 360 / 1436.07).toFixed(1)
+    const angle = skyDegrees(scene.minutes).toFixed(1)
     return `In ${scene.minutes} min the sky appears to turn ${angle}° around the celestial pole. Double the exposure to double the angle.`
   }
   if (scene.type === 'room') {

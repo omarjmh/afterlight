@@ -1,0 +1,924 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Afterlight</title><style>*{box-sizing:border-box}
+body{background:#faf9f6;color:#192331;font:17px/1.54 system-ui,sans-serif;margin:0 auto;width:min(720px,91%);padding:clamp(15px,5vh,52px) 0 70px;overflow-wrap:anywhere}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button{border:0;background:none;padding:0}
+button:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #4486ee;outline-offset:3px}
+header,nav,.line,.ticks,.skyfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{border-bottom:1px solid #d8d9d6;padding-bottom:14px;font-size:13px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:650;letter-spacing:-.3px;white-space:nowrap}
+.brand svg{width:25px;height:25px}
+nav{max-width:68%;font-size:13px;font-weight:520}
+select{min-width:0;max-width:100%;text-overflow:ellipsis;border:1px solid #d8d9d6;border-radius:9px;padding:8px 10px;background:#fff}
+h1{font:normal clamp(29px,4.5vw,43px)/1.11 Georgia,serif;letter-spacing:-.035em;margin:clamp(22px,5vh,42px) 0 13px;text-wrap:balance}
+p{margin:0 0 22px;white-space:pre-line;text-wrap:pretty}
+.sky{background:#101c35;border-radius:20px;overflow:hidden;color:white;font-variant-numeric:tabular-nums}
+.night{position:relative;isolation:isolate;user-select:none}
+.night svg,.plot svg{display:block;width:100%}
+.shot{position:absolute;left:3%;top:6%;pointer-events:none;text-shadow:0 1px 7px #030c25}
+.shot span{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;display:block}
+.shot strong{font-weight:500;font-size:clamp(20px,4vw,30px)}
+.center{position:absolute;width:46px;height:46px;transform:translate(-50%,-50%);cursor:grab;border-radius:50%;touch-action:none}
+.center:hover,.center:focus-visible{box-shadow:0 0 24px #cde2ff88 inset}
+.center:active{cursor:grabbing}
+.exposure{padding:0 4%}
+input[type=range]{display:block;margin:0;width:100%;height:44px;accent-color:#2756c8}
+.exposure input{accent-color:#ffcf90;cursor:ew-resize}
+.ticks{font-size:12px;color:#536077;text-align:center}
+.exposure .ticks{color:#bbc9dd;margin-top:-4px}
+.skyfoot{padding:13px 4% 18px;font-size:14px}
+.skyfoot button{color:#ffdcac;min-height:38px}
+.variable{display:block;margin-top:16px;font-weight:550;font-size:15px}
+.line,.number,output{font-variant-numeric:tabular-nums}
+.number{color:#2150ae}
+.results{display:flex;flex-wrap:wrap;gap:16px;padding:18px 0;border-block:1px solid #d8d9d6;margin:6px 0 18px}
+.result{flex:1 0 min(145px,100%);max-width:100%;display:flex;flex-direction:column;justify-content:space-between;gap:3px;font-size:13px;color:#536077}
+output{display:block;font-size:clamp(25px,5vw,36px);letter-spacing:-.04em;font-weight:520;color:#1748b3}
+.plot{margin:15px 0 25px}
+footer{font-size:13px;color:#4d5c72;display:flex;align-items:center;gap:16px;margin-top:28px;border-top:1px solid #dededb;padding-top:12px}
+footer button,nav button{min-height:40px}
+#count{margin-right:auto;font-variant-numeric:tabular-nums}
+@media(max-width:540px){body{font-size:16px}.skyfoot{font-size:13px}.shot span{font-size:9px}.shot{top:4%}.ticks{font-size:11px}footer{gap:12px}nav{gap:6px}header{gap:8px}.brand{font-size:12px}}
+.al-room-control{display:block;min-width:0;font-size:13px;font-weight:550}
+.al-room-label{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.al-room-value{font-variant-numeric:tabular-nums}
+input[type=range].al-room-range{display:block;cursor:pointer;margin:0;width:100%;height:44px;accent-color:#21615e}
+.al-room-scene{width:100%;display:block;border-radius:15px;user-select:none;touch-action:none}
+.al-room-drag{cursor:grab;touch-action:none}
+.al-room-hit{touch-action:none}
+.al-room-summary{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:12px 0 14px}
+.al-room-status{font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums}
+.al-room-toggle{font-size:13px;font-weight:550;border:0;white-space:nowrap;background:#e0eeea;color:#164c4a;border-radius:25px;padding:10px 14px;min-height:44px}
+.al-room-controls{display:grid;grid-template-columns:1fr 1fr;gap:5%}
+.al-room-hint{font-size:12px;line-height:1.5;opacity:.75}
+</style></head>
+<body><header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#183663"/><path fill="#ffdda6" d="M16 3 Q16 16 29 16 Q16 16 16 29 Q16 16 3 16 Q16 16 16 3"/></svg>Afterlight</div><nav><button id="prev" aria-label="Previous answer">←</button><select aria-label="Example answer" id="picker"></select><button id="next" aria-label="Next answer">→</button></nav></header><style>
+#links, #formula-form {display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+#links {margin-top:13px;font-size:14px}
+#links button,#links a {color:#1748b3;font-weight:550;text-decoration:none;min-height:34px}
+#links a {display:inline-flex;align-items:center;margin-left:auto}
+#links a:hover {text-decoration:underline}
+#formula-form {font-size:14px;padding:12px 0;gap:8px}
+#formula-form[hidden] {display:none}
+#formula-form input {cursor:text;border-radius:8px;border:1px solid #bbb;padding:8px;min-width:0;flex:1;font:16px monospace}
+#formula-form button {background:#183663;color:white;padding:8px 14px;border-radius:8px}
+#formula-form small {width:100%;color:#536077}
+#notice {color:#425677;font-size:14px}
+</style>
+<div id="links">
+<button id="edit" aria-expanded="false" aria-controls="formula-form">Try a formula</button>
+<button id="share" hidden>Copy link</button>
+<a href="https://github.com/omarjmh/afterlight">GitHub ↗</a>
+</div>
+<form id="formula-form" hidden>
+<label for="formula">f(x) =</label>
+<input id="formula" maxlength="200" spellcheck="false" autocomplete="off" required>
+<button>Plot</button>
+<small>Use x, pi, sqrt, + - * / ^ and parentheses. New plots use x from 0.1 to 10.</small>
+</form>
+<div id="notice" role="status"></div>
+<main></main>
+<script>// Illustrative polar projection, time in sidereal hours. The terrain stays put.
+function mountSky(host, spec) {
+  const root = el('div', 'sky', host)
+  root.innerHTML = `
+    <div class="night">
+      <svg viewBox="0 0 840 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Star trails circling a movable celestial pole above a mountain lake">
+        <defs>
+          <linearGradient id="dusk" x2="0" y2="1">
+            <stop stop-color="#060e2b"/><stop offset=".42" stop-color="#17386a"/>
+            <stop offset=".68" stop-color="#86699b"/><stop offset=".8" stop-color="#fba684"/>
+            <stop offset="1" stop-color="#304275"/>
+          </linearGradient>
+          <radialGradient id="haze"><stop stop-color="#ffd397"/><stop offset="1" stop-color="#ef8172" stop-opacity="0"/></radialGradient>
+          <linearGradient id="lake" x2="0" y2="1">
+           <stop stop-color="#bd8b9c"/><stop offset=".25" stop-color="#53648f"/><stop offset="1" stop-color="#1e3457"/>
+          </linearGradient>
+          <radialGradient id="lamp"><stop stop-color="#ffffbf"/><stop offset=".2" stop-color="#ffb340" stop-opacity=".6"/><stop offset="1" stop-color="#ff7133" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="840" height="410" fill="url(#dusk)"></rect>
+        <ellipse cx="525" cy="323" rx="402" ry="100" fill="url(#haze)"/>
+        <g class="paths" fill="none" stroke-linecap="round"></g>
+        <g class="terrain"></g>
+        <g class="pole" fill="none" stroke="white"><circle r="15" stroke-dasharray="2 4" opacity=".8"></circle><circle r="3" fill="white"></circle></g>
+      </svg>
+      <button type="button" class="center" aria-label="Move the celestial pole with arrow keys or drag" title="Drag to move the celestial pole"></button>
+      <div class="shot"><span>Exposure</span><strong></strong></div>
+    </div>
+    <div class="exposure"><input type="range" min="1" max="360" step="1" aria-label="Exposure in minutes"><div class="ticks"><span>1 min</span><span>3 hours</span><span>6 hours</span></div></div>
+    <div class="skyfoot"><span></span><button type="button">Move the pole ↗</button></div>`
+  const $ = s => root.querySelector(s)
+  let seed = 421
+  const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296)
+  let scene = ''
+  function ridge(points, color, rough) {
+    let path = 'M0 410'
+    for (let i = 1; i < points.length; i++) {
+      const [a,b] = points[i-1], [c,d] = points[i]
+      for (let x = a; x < c; x += 3) path += 'L'+x+' '+Math.round(b+(d-b)*(x-a)/(c-a)+rand()*rough)
+    }
+    scene += '<path fill="'+color+'" d="'+path+' L840 '+points.at(-1)[1]+'V410Z"></path>'
+  }
+  ridge([[0,240],[135,258],[162,245],[311,300],[420,265],[456,283],[537,260],[620,285],[727,247],[840,260]],'#685b80',5)
+  ridge([[0,255],[60,210],[140,250],[215,228],[254,268],[285,257],[382,318],[480,306],[570,290],[670,229],[704,240],[765,177],[840,244]],'#29395e',6)
+  scene += '<path fill="#8791b0" d="M22 237L61 211L82 224L66 221L57 233L60 219ZM185 248L216 228L240 258L214 241L203 247L209 237ZM715 234L766 179L810 221L768 197L764 211L757 200L742 218L748 204Z"></path>'
+  ridge([[0,256],[120,272],[233,315],[398,328],[530,312],[626,283],[680,276],[840,222]],'#152949',4)
+  scene += '<rect y="328" width="840" height="82" fill="url(#lake)"></rect>'
+  for(let i=0;i<210;i++) scene += `<rect x="${Math.floor(rand()*840)}" y="${328+Math.floor(rand()*82)}" width="${Math.ceil(rand()*68)}" height="1" fill="${i%2?'#fdd2a4':'#08162e'}" opacity=".22"></rect>`
+  ridge([[0,289],[120,329],[278,344],[318,358],[384,381],[480,403],[840,410]],'#091831',3)
+  scene += '<path fill="#091831" d="M840 286L677 338L560 345L711 350L840 380Z"></path>'
+  function pine(x,y,h) {
+    scene += `<path transform="translate(${x},${y}) scale(${h/100})" fill="#06132a" d="M-2 0V-13L-21 -9L-11 -26L-18 -24L-8 -45L-14 -41L-6 -64L-10 -60L0 -100L9 -60L6 -63L13 -43L9 -45L18 -25L12 -29L21 -11L2 -14V0Z"></path>`
+  }
+  for(let i=0;i<100;i++){
+    const x=rand()*200
+    pine(x,310+x*.24,15+rand()*(130-x*.58))
+    pine(840-x,303+x*.22,15+rand()*(105-x*.48))
+  }
+  scene+='<path fill="#061126" d="M210 352V328H205L223 313H254L269 328H264V356Z"></path><path fill="#26395a" d="M205 328L223 313H254L241 328Z"></path><path fill="#ffca71" d="M217 335h6v8h-6zM226 335h6v8h-6zM247 332h8v11h-8z"></path><circle cx="250" cy="337" r="27" fill="url(#lamp)" opacity=".58"></circle>'
+  pine(293,367,55);pine(323,370,36);pine(816,363,168);pine(36,361,190)
+  $('.terrain').innerHTML = scene
+  const colors = ['#f9faff','#accfff','#ffe1aa','#92bcff','#ecf4ff']
+  const stars = Array.from({length: 960}, (_,i)=>({
+    x:rand()*1120-140,y:rand()*750-250,group:i%15
+  }))
+  const paths = Array.from({length:15},(_,i)=>{
+    const p = document.createElementNS('http://www.w3.org/2000/svg','path')
+    p.setAttribute('stroke', colors[i%5])
+    p.setAttribute('stroke-width', [.65,1,1.4][Math.floor(i/5)])
+    p.setAttribute('opacity', [.34,.63,.9][Math.floor(i/5)])
+    $('.paths').append(p)
+    return p
+  })
+  const range = $('input'), pad = $('.night'), knob = $('.center'), toggle = $('.skyfoot button')
+  let cx=462, cy=142
+  range.value = spec.minutes
+  function draw() {
+    const t = +range.value, deg = t*360/1436.07, a = deg*Math.PI/180
+    const cos = Math.cos(a), sin = Math.sin(a)
+    const groups = paths.map(()=>'')
+    for(const {x,y,group} of stars) {
+      const dx=x-cx, dy=y-cy, r=Math.hypot(dx,dy)
+      const x1=cx+dx*cos-dy*sin, y1=cy+dx*sin+dy*cos
+      const k = group>=10 && Math.round(x)%3!==0 ? group-10 : group
+      groups[k]+=`M${x.toFixed(1)} ${y.toFixed(1)}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`
+    }
+    paths.forEach((p,i)=>p.setAttribute('d',groups[i]))
+    $('.pole').setAttribute('transform',`translate(${cx},${cy})`)
+    root.dataset.position=JSON.stringify([cx,cy])
+    knob.style.left=cx/8.4+'%';knob.style.top=cy/4.1+'%'
+    const duration = [t>=60?Math.floor(t/60)+'h':'',t%60?t%60+'m':''].filter(Boolean).join(' ')
+    $('.shot strong').textContent=duration
+    $('.skyfoot span').textContent=deg.toFixed(1)+'° of rotation'
+    range.setAttribute('aria-valuetext',duration)
+    toggle.textContent=cx===462&&cy===142?'Move the pole ↗':'Recenter pole'
+  }
+  function move(x,y) {
+    cx=Math.round(Math.max(70,Math.min(x,770)))
+    cy=Math.round(Math.max(50,Math.min(y,230)))
+    draw()
+  }
+  const drag=e=>{
+    const rect=pad.getBoundingClientRect()
+    move((e.clientX-rect.left)*840/rect.width,(e.clientY-rect.top)*410/rect.height)
+  }
+  knob.onpointerdown=e=>{knob.setPointerCapture(e.pointerId);drag(e)}
+  knob.onpointermove=e=>{if(knob.hasPointerCapture(e.pointerId)) drag(e)}
+  knob.onkeydown=e=>{
+    const d={ArrowRight:[15,0],ArrowLeft:[-15,0],ArrowDown:[0,15],ArrowUp:[0,-15]}[e.key]
+    if(d){e.preventDefault();move(cx+d[0],cy+d[1])}
+  }
+  toggle.onclick=knob.onclick=e=>{
+    if(e.currentTarget===knob && e.detail) return
+    if(cx===462&&cy===142) move(650,92)
+    else move(462,142)
+  }
+  root.restorePole=move
+  range.oninput=draw
+  draw()
+}
+
+function mountRoom(host, spec) {
+  const id = 'room' + (mountRoom.count = (mountRoom.count || 0) + 1)
+  const panel = document.createElement('div')
+  panel.id = id
+  const rad = Math.PI / 180
+  const sunAt = (a, r = 122) => [162 - r * Math.cos(a * rad), 143 - r * Math.sin(a * rad)]
+  const control = (label, min, max, step) => `
+    <label class="al-room-control">
+      <span class="al-room-label">${label}<span class="al-room-value"></span></span>
+      <input type="range" aria-label="${label}" min="${min}" max="${max}" step="${step}" class="al-room-range">
+    </label>`
+  panel.innerHTML = `
+    <svg viewBox="0 0 720 324" role="img" aria-label="Side view of sunlight coming through a window. Drag the sun or sofa, or use the sliders below." class="al-room-scene">
+      <defs>
+        <linearGradient id="${id}sky" x2="0" y2="1">
+          <stop stop-color="#779ea9"/><stop offset=".54" stop-color="#ffd8a1"/><stop offset="1" stop-color="#d38a63"/>
+        </linearGradient>
+        <linearGradient id="${id}wall" x2="1" y2=".45">
+          <stop stop-color="#5c8984"/><stop offset=".55" stop-color="#275562"/><stop offset="1" stop-color="#172e42"/>
+        </linearGradient>
+        <linearGradient id="${id}light" x2="1" y2=".15">
+          <stop stop-color="#fff2af" stop-opacity=".86"/><stop offset="1" stop-color="#ffc775" stop-opacity=".28"/>
+        </linearGradient>
+        <radialGradient id="${id}halo">
+          <stop stop-color="#ffffbe"/><stop offset="1" stop-color="#ffd572" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="${id}beam"><polygon data-beam/></clipPath>
+        <path id="${id}leaf" d="M0 0Q-12 -20 6 -37Q16 -14 0 0"/>
+      </defs>
+      <rect width="162" height="324" fill="url(#${id}sky)"/>
+      <path d="M0 177Q45 155 75 177L162 139V267H0" fill="#ac8882"/>
+      <path d="M0 190Q33 172 77 196T162 180V310H0" fill="#6a7880"/>
+      <g fill="#405862">
+        <path d="M0 194L18 180L38 194V232H60V209H85V199L112 184L141 199V236H162V324H0"/>
+        <path d="M8 215H32M100 230H120" stroke="#ffc479" stroke-width="8" stroke-dasharray="5 6"/>
+      </g>
+      <path d="M0 256Q28 224 65 269Q119 209 162 267V324H0" fill="#233c48"/>
+      <path d="M${sunAt(4)} A122 122 0 0 1 ${sunAt(70)}" stroke="#fffae7" fill="none" stroke-width="2" stroke-dasharray="3 6"/>
+      <g data-sun>
+        <circle r="64" fill="url(#${id}halo)"/>
+        <circle r="24" fill="none" stroke="#fff9da" stroke-width="1.5"/>
+        <circle r="18" fill="#ffffdf"/>
+      </g>
+      <path data-arc stroke="#1b5956" fill="none" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+      <rect data-sky width="145" height="170" fill="transparent" class="al-room-drag"/>
+      <rect x="162" width="558" height="286" fill="url(#${id}wall)"/>
+      <path fill="#102c3b" d="M145 0H162V55.6H145ZM145 204.4H162V324H145ZM162 274H720V286H162Z"/>
+      <path fill="#b4815a" d="M141 204.4H180V211H141ZM145 49H162V55.6H145Z"/>
+      <path d="M141 205H180" stroke="#fff2be" stroke-width="2"/>
+      <rect x="162" y="286" width="558" height="38" fill="#493d3e"/>
+      <path d="M162 294H720M162 310H720M211 294V310M415 286V294M652 294V310M504 310V324" stroke="#876955" opacity=".55"/>
+      <!-- Print on the back wall -->
+      <g transform="translate(470 43)">
+        <rect x="4" y="5" width="94" height="104" fill="#142936" opacity=".55"/>
+        <rect width="94" height="104" fill="#e4ceb0" stroke="#544132" stroke-width="4"/>
+        <path fill="#d99568" d="M11 11H83V93H11Z"/>
+        <circle cx="56" cy="38" r="16" fill="#fbe0a4"/>
+        <path fill="#954940" d="M11 44Q29 40 47 65L83 45V93H11Z"/>
+        <path fill="#36545a" d="M11 86Q39 65 56 68T83 61V93H11Z"/>
+      </g>
+      <!-- Brass pendant -->
+      <path d="M282 0V63" stroke="#173544" stroke-width="3"/>
+      <rect x="274" y="56" width="16" height="18" rx="3" fill="#ad7950"/>
+      <path d="M238 99Q245 66 282 66T326 99Z" fill="#193b48"/>
+      <ellipse cx="282" cy="99" rx="44" ry="5" fill="#e7b679"/>
+      <path d="M273 99A9 9 0 0 0 291 99" fill="#fff2c2"/>
+      <!-- A ficus at the far wall -->
+      <g transform="translate(684 244)">
+        <path d="M0 10Q5 -55 -12 -99M0 -12L22 -61M-3 -49L-27 -72M-8 -77L12 -105" fill="none" stroke="#95a478" stroke-width="3"/>
+        ${[[-12,-96,-28],[-12,-94,-75],[12,-105,15],[0,-80,66],[-27,-72,-19],[-10,-58,-82],[22,-61,-5],[5,-25,54],[0,-20,-52]].map(([x,y,a],i) => `<use href="#${id}leaf" transform="translate(${x} ${y}) rotate(${a})" fill="${['#799b79','#3c7c71','#538c79'][i%3]}"/>`).join('')}
+        <path d="M-24 0H24L17 42H-17Z" fill="#aa5945"/>
+        <path d="M-24 0H-12L-8 42H-17Z" fill="#db8559"/>
+        <path d="M-26 2H26" stroke="#d48860" stroke-width="7"/>
+      </g>
+      <g clip-path="url(#${id}beam)">
+        <rect x="162" width="558" height="286" fill="url(#${id}light)"/>
+        <rect x="162" y="286" width="558" height="6" fill="#ffdb85"/>
+        <g fill="#fffde3" opacity=".72">
+          ${Array.from({length: 120}, (_,i) => `<circle cx="${172 + (i*151)%487}" cy="${65 + (i*i*17)%211}" r="${.65+i%3*.35}"/>`).join('')}
+        </g>
+      </g>
+      <g data-sofa class="al-room-drag">
+        <ellipse cx="59" cy="286" rx="74" ry="5" fill="#1e1c28" opacity=".52"/>
+        <path d="M15 267L11 286M100 268L105 286" stroke="#241d2c" stroke-width="7"/>
+        <path d="M93 258L99 207Q101 196 113 199Q123 201 121 213L114 265Q113 274 101 274H12Q0 274 0 261Z" fill="#9b4434"/>
+        <path d="M95 242L99 207Q101 196 113 199" stroke="#ee9562" stroke-width="4" fill="none"/>
+        <path d="M97 241Q94 226 99 212L85 205Q65 219 74 241Z" fill="#ffdc96"/>
+        <path d="M79 211L91 240M74 217L84 240" stroke="#dd8554" stroke-width="3"/>
+        <rect x="0" y="242.8" width="96" height="17" rx="6" fill="#dd7049"/>
+        <path d="M4 258H95M13 270H101" stroke="#793529" stroke-width="2" opacity=".65"/>
+        <rect width="96" height="6" y="241" rx="3" fill="#933f31"/>
+        <rect data-glow height="16" y="243" rx="4" fill="#ffcf66" opacity=".65"/>
+        <rect data-lit height="6" y="241" rx="2" fill="#ffef94"/>
+        <rect x="-4" y="184" width="128" height="106" fill="transparent" class="al-room-hit"/>
+      </g>
+      <path data-measure stroke="#f3d7b3" fill="none" stroke-width="1.6"/>
+    </svg>
+    <div class="al-room-summary">
+      <strong role="status" class="al-room-status"></strong>
+      <button type="button" class="al-room-toggle">Find full sun</button>
+    </div>
+    <div class="al-room-controls">
+      ${control('Sun angle',4,70,1)}
+      ${control('Sofa distance',1,4,.1)}
+    </div>
+    <div class="al-room-hint">Drag the sun or sofa. The teal arc marks full sun. Light enters straight on through a window 0.85–2.4 m above the floor. The 1 m seat is 45 cm high.</div>`
+  host.append(panel)
+  const get = selector => panel.querySelector(selector)
+  const [angle, distance] = panel.querySelectorAll('input')
+  angle.value = spec.angle
+  distance.value = spec.distance
+  const svg = get('svg')
+  const button = get('button')
+  const wall = 162, scale = 96
+  let nextAngle
+  function draw() {
+    const a = angle.valueAsNumber, d = distance.valueAsNumber
+    const slope = Math.tan(a * rad)
+    const x = wall + scale * d
+    const start = Math.max(0, .4 / slope - d)
+    const end = Math.min(1, 1.95 / slope - d)
+    const overlap = Math.max(0, end - start)
+    const minFull = Math.atan(.4/d) / rad
+    const maxFull = Math.atan(1.95/(d+1)) / rad
+    nextAngle = overlap === 1 ? Math.ceil(Math.atan(1.95/d)/rad) : Math.floor(maxFull)
+    get('[data-arc]').setAttribute('d', `M${sunAt(minFull,88)} A88 88 0 0 1 ${sunAt(maxFull,88)}`)
+    get('[data-sun]').setAttribute('transform', `translate(${sunAt(a)})`)
+    get('[data-sofa]').setAttribute('transform', `translate(${x} 0)`)
+    get('[data-beam]').setAttribute('points', `162,55.6 720,${55.6+558*slope} 720,${204.4+558*slope} 162,204.4`)
+    for (const key of ['[data-lit]', '[data-glow]']) {
+      get(key).setAttribute('x', start * scale)
+      get(key).setAttribute('width', overlap * scale)
+    }
+    get('[data-measure]').setAttribute('d', `M162 298v12M162 304H${x}m0 -6v12`)
+    const pct = Math.round(overlap*100)
+    get('strong').textContent = overlap === 0 ? 'The seat is in shade' :
+      overlap === 1 ? 'The whole seat is sunlit' :
+        `${pct === 0 ? '<1' : pct === 100 ? '>99' : pct}% of the seat is sunlit`
+    button.textContent = overlap === 1 ? 'Find shade' : 'Find full sun'
+    angle.previousElementSibling.lastElementChild.textContent = a + '°'
+    distance.previousElementSibling.lastElementChild.textContent = d.toFixed(1) + ' m'
+    angle.setAttribute('aria-valuetext', a + ' degrees')
+    distance.setAttribute('aria-valuetext', d.toFixed(1) + ' meters')
+  }
+  panel.addEventListener('input', draw)
+  button.onclick = () => {
+    angle.value = nextAngle
+    draw()
+  }
+  function draggable(target, sun) {
+    let offset = 0
+    const position = event => {
+      const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse())
+      return sun ? Math.atan2(143-p.y, Math.max(1,wall-p.x))/rad : (p.x-wall)/scale
+    }
+    target.onpointerdown = event => {
+      if (event.button !== 0 || !event.isPrimary) return
+      target.setPointerCapture(event.pointerId)
+      const start = position(event)
+      offset = sun ? 0 : distance.valueAsNumber-start
+      if (sun) target.onpointermove(event)
+    }
+    target.onpointermove = event => {
+      if (!target.hasPointerCapture(event.pointerId) || !event.isPrimary) return
+      const input = sun ? angle : distance
+      input.value = position(event) + offset
+      draw()
+    }
+  }
+  draggable(get('[data-sky]'), true)
+  draggable(get('[data-sofa]'), false)
+  draw()
+}
+
+function calc(expr, vars) {
+  if (typeof expr === 'number') return expr
+  if (typeof expr === 'string') return vars[expr]
+  const [op,left,right] = expr
+  const a = calc(left, vars)
+  if (op === 'sqrt') return Math.sqrt(a)
+  if (op === 'floor') return Math.floor(a)
+  const b = calc(right, vars)
+  switch(op) {
+    case '+': return a+b
+    case '-': return a-b
+    case '*': return a*b
+    case '/': return a/b
+    case '^': return a**b
+  }
+}
+
+function format(value, unit, digits) {
+  if(!Number.isFinite(value)) return 'Unavailable'
+  const n = value.toLocaleString('en-US',{
+    minimumFractionDigits: digits ?? 0, maximumFractionDigits: digits ?? 6
+  })
+  return unit==='$' ? n.replace(/^(-?)/,'$1$') : n+(unit?' '+unit:'')
+}
+
+function el(tag, name, parent, text) {
+  const node = document.createElement(tag)
+  if (name) node.className = name
+  if (text !== undefined) node.textContent = text
+  parent.append(node)
+  return node
+}
+
+function plot(parent, b, ranges, state) {
+  const {min,max,unit} = ranges[b.x]
+  const section = el('div','plot',parent)
+  section.innerHTML = `<svg viewBox="0 0 600 196" role="img">
+    <defs><linearGradient id="wash" x2="0" y2="1">
+      <stop stop-color="#336de0" stop-opacity=".26"/><stop offset="1" stop-color="#336de0" stop-opacity=".02"/>
+    </linearGradient></defs>
+    <path stroke="#d9dee8" stroke-dasharray="4 5" d="M16 16H584 M16 98H584 M16 180H584"/>
+    <path class="area" fill="url(#wash)"/><path class="curve" fill="none" stroke="#2756c8" stroke-width="3"/>
+    <path class="guide" stroke="#2756c8" stroke-dasharray="3 3"/>
+    <circle r="7" fill="#2756c8" stroke="white" stroke-width="3"/>
+  </svg>`
+  const $ = sel => section.querySelector(sel)
+  const axis = el('div','ticks',section)
+  el('span','',axis,format(min,unit))
+  el('span','',axis,b.label)
+  el('span','',axis,format(max,unit))
+  return () => {
+    const n = 128
+    const samples = Array.from({length:n+1},(_,i)=>calc(b.expr,{...state,[b.x]:min+(max-min)*i/n}))
+    const current = calc(b.expr,state)
+    const low = Math.min(0,...samples,current)
+    const high = Math.max(0,...samples,current)
+    section.hidden = !Number.isFinite(high-low)
+    if(section.hidden) return
+    const y = v=>180-(v-low)/(high-low||1)*164
+    const d = samples.map((v,i)=>(i?'L':'M')+(16+568*i/n)+' '+y(v).toFixed(2)).join('')
+    const x = 16+568*(state[b.x]-min)/(max-min)
+    $('.curve').setAttribute('d',d)
+    $('.area').setAttribute('d',d+'L584 '+y(0)+'H16Z')
+    $('.guide').setAttribute('d','M'+x+' 180V'+y(current))
+    $('circle').setAttribute('cx',x)
+    $('circle').setAttribute('cy',y(current))
+    $('svg').setAttribute('aria-label',b.label+' at '+format(state[b.x],unit)+' is '+format(current,'',3))
+  }
+}
+
+function answer(host) {
+  const state={}, ranges={}, updates=[]
+  let results
+  return b=>{
+    if(b.type!=='value') results=undefined
+    switch(b.type) {
+      case 'question': document.title=b.text; el('h1','',host,b.text);break
+      case 'text': el('p','',host,b.text);break
+      case 'room': mountRoom(host,b);break
+      case 'sky': mountSky(host,b);break
+      case 'range': {
+        const label=el('label','variable',host)
+        const row=el('div','line',label)
+        el('span','',row,b.label)
+        const number=el('span','number',row)
+        const slider=el('input','',label)
+        for(const key of ['min','max','step']) slider.setAttribute(key,b[key])
+        slider.type='range'
+        slider.value=b.value
+        slider.setAttribute('aria-label',b.label)
+        ranges[b.id]=b
+        slider.oninput=()=>{
+          const v=state[b.id]=Number(slider.value)
+          number.textContent=format(v,b.unit)
+          slider.setAttribute('aria-valuetext',number.textContent)
+          for(const update of updates) update()
+        }
+        slider.oninput()
+        break
+      }
+      case 'value': {
+        results ||= el('div','results',host)
+        const item=el('div','result',results)
+        el('span','',item,b.label)
+        const out=el('output','',item)
+        const update=()=>out.textContent=format(calc(b.expr,state),b.unit,b.digits)
+        updates.push(update)
+        update()
+        break
+      }
+      case 'plot': {
+        const update=plot(host,b,ranges,state)
+        updates.push(update)
+        update()
+        break
+      }
+    }
+  }
+}
+
+function restore(inputs, pole, host = document.querySelector('main')) {
+  host.querySelectorAll('input').forEach((s,i)=>{
+    s.value=inputs[i]
+    s.dispatchEvent(new Event('input',{bubbles:true}))
+  })
+  if(pole) host.querySelector('.sky').restorePole(...pole)
+}
+
+const host = document.querySelector('main')
+const accept = answer(host)</script>
+<footer><span id="count"></span><button id="replay">Replay stream</button><button id="save">Save answer ↓</button></footer>
+  <script>const examples=[[{"type":"question","text":"Why do star trails curve?"},{"type":"text","text":"As Earth spins, the stars appear to circle the point where Earth's axis meets the sky. A camera fixed to the ground records part of each circle during a long exposure. Move the pole to see how it sets the center of the arcs."},{"type":"sky","minutes":120}],[{"type":"question","text":"If my camera exposes the sky for two hours, how far do the stars turn?"},{"type":"text","text":"With a stationary camera, stars turn about 30° around the celestial pole in two hours. That's roughly 15° per hour. Stars close to the pole trace shorter arcs because their circles are smaller."},{"type":"sky","minutes":120}],[{"type":"question","text":"My sofa is 3 m from the window. At 28 degrees above the horizon, will the sun reach the seat?"},{"type":"text","text":"Yes, sunlight reaches about 3.67 m into the room at seat height, lighting the first 67 cm of the seat. This assumes sunlight comes straight toward the window, perpendicular to it in plan view, with unobstructed glass from 0.85 to 2.4 m above the floor and a flat, 1 m deep seat 0.45 m high."},{"type":"room","angle":28,"distance":3}],[{"type":"question","text":"How would moving my sofa closer change when it gets sunlight?"},{"type":"text","text":"Moving closer lets higher sun reach the seat, but very low rays may pass over it. Try moving the seat from 3 m to 2 m and varying the sun angle. Assume the sun is perpendicular to the window in plan view, the glass is unobstructed from 0.85 to 2.4 m above the floor, and the flat seat is 1 m deep and 0.45 m high."},{"type":"room","angle":38,"distance":3}],[{"type":"question","text":"Scale my recipe from 3 bagels to 7. I use 225 g flour, 135 g water and 6 g salt for three."},{"type":"text","text":"For 7 bagels, use 525 g flour, 315 g water and 14 g salt. Each bagel takes 75 g flour, 45 g water and 2 g salt."}],[{"type":"question","text":"What happens if 100 bacteria double every hour for 8 hours?"},{"type":"text","text":"After 8 doublings you have 25,600 bacteria. Half of that total comes from the last doubling alone."},{"type":"range","id":"x","label":"Completed hours","min":0,"max":8,"step":1,"value":8,"unit":"h"},{"type":"value","label":"Bacteria","expr":["*",100,["^",2,"x"]],"unit":"","digits":0}],[{"type":"question","text":"Show me how distance changes at a constant 70 km/h for up to 6 hours."},{"type":"text","text":"Every hour adds 70 km, so 6 hours covers 420 km. Every half hour adds 35 km."},{"type":"range","id":"x","label":"Travel time","min":0,"max":6,"step":0.1,"value":6,"unit":"h"},{"type":"value","label":"Distance","expr":["*",70,"x"],"unit":"km","digits":0},{"type":"plot","label":"Distance (km) over time (h)","x":"x","expr":["*",70,"x"]}],[{"type":"question","text":"Compare buying a $120 pass to paying $8 per visit for up to 30 visits."},{"type":"text","text":"At 15 visits both cost $120. Pay per visit for 14 or fewer. From visit 16 onward the pass saves you $8 for each extra visit."},{"type":"range","id":"x","label":"Visits","min":0,"max":30,"step":1,"value":15,"unit":""},{"type":"value","label":"Pay per visit","expr":["*",8,"x"],"unit":"$","digits":0},{"type":"value","label":"Pass","expr":120,"unit":"$","digits":0},{"type":"value","label":"Savings with pass (negative means extra cost)","expr":["-",["*",8,"x"],120],"unit":"$","digits":0}],[{"type":"question","text":"How does changing the side of a square change its area?"},{"type":"text","text":"Multiply the side length by itself to get the area. Doubling the side doubles both width and height, so the area grows fourfold. Try going from 5 cm to 10 cm."},{"type":"range","id":"x","label":"Side length","min":1,"max":20,"step":0.5,"value":5,"unit":"cm"},{"type":"value","label":"Area","expr":["*","x","x"],"unit":"cm²","digits":2},{"type":"plot","label":"Area (cm²) by side length (cm)","x":"x","expr":["*","x","x"]}],[{"type":"question","text":"Split a $96 dinner with 20% tip among four people. What if more join?"},{"type":"text","text":"The $19.20 tip brings the total to $115.20. Four people pay $28.80 each. If the bill stays the same, doubling the group halves each share."},{"type":"range","id":"x","label":"People","min":4,"max":16,"step":1,"value":4,"unit":""},{"type":"value","label":"Per person, rounded to cents","expr":["/",115.2,"x"],"unit":"$","digits":2}],[{"type":"question","text":"Teach me to clap three against two."},{"type":"text","text":"Count six evenly spaced beats aloud, slowly. Tap your right thigh on 1, 3 and 5. Tap your left thigh on 1 and 4. Put them together and loop without pausing.\n1 Both\n2 Rest\n3 Right\n4 Left\n5 Right\n6 Rest\nOnce it feels steady, clap the three while a partner claps the two."}],[{"type":"question","text":"What's the capital of France?"},{"type":"text","text":"Paris."}],[{"type":"question","text":"What is 15% of 84?"},{"type":"text","text":"15% of 84 is 12.6."}],[{"type":"question","text":"How much paint for my room?"},{"type":"text","text":"What are the room's length, width and height? Are you painting the walls, ceiling or both, and how many coats? Include the approximate sizes of any doors and windows to exclude and the coverage listed on the paint can if you have it."}],[{"type":"question","text":"Write a two-line poem about snow."},{"type":"text","text":"Snow stitches shut the garden gate.\nA wren unpicks it, stitch by stitch."}],[{"type":"question","text":"What's the weather outside right now?"},{"type":"text","text":"I can't check live weather here. What city are you in, and what does your weather app show right now? I can help interpret the conditions."}],[{"type":"question","text":"How does a pendulum's length affect the time for one swing back and forth?"},{"type":"text","text":"For small swings on Earth, the time for a full round trip grows with the square root of the length. A 1 m pendulum takes about 2 seconds. It takes a 4 m pendulum to double that time. Measure from the pivot to the center of the bob."},{"type":"range","id":"x","label":"Pendulum length","min":0.1,"max":4,"step":0.1,"value":1,"unit":"m"},{"type":"value","label":"Time for one round trip","expr":["*",6.283185307,["sqrt",["/","x",9.81]]],"unit":"s","digits":2},{"type":"plot","label":"Round-trip time (s) by length (m)","x":"x","expr":["*",6.283185307,["sqrt",["/","x",9.81]]]}],[{"type":"question","text":"At 12,000 steps, what distance do I cover for different stride lengths?"},{"type":"text","text":"A full stride goes from one foot landing to that same foot landing again. That's two steps, so 12,000 steps make 6,000 strides. A 150 cm stride gives 9 km. If your tracker reports length per step, double it for this slider."},{"type":"range","id":"x","label":"Full stride length","min":60,"max":240,"step":1,"value":150,"unit":"cm"},{"type":"value","label":"Length per step","expr":["/","x",2],"unit":"cm","digits":1},{"type":"value","label":"Distance","expr":["*",0.06,"x"],"unit":"km","digits":2}],[{"type":"question","text":"How many 200 L barrels will a 60 m² roof fill at different rainfall depths? Assume no losses."},{"type":"text","text":"Each millimeter of rain gives 60 L, assuming 60 m² is the roof's horizontal footprint. Every 10 mm fills exactly 3 barrels."},{"type":"range","id":"x","label":"Rainfall depth","min":0,"max":100,"step":0.5,"value":10,"unit":"mm"},{"type":"value","label":"Collected water","expr":["*",60,"x"],"unit":"L","digits":0},{"type":"value","label":"Full barrels","expr":["floor",["/",["*",60,"x"],200]],"unit":"","digits":0},{"type":"value","label":"Water left over","expr":["-",["*",60,"x"],["*",200,["floor",["/",["*",60,"x"],200]]]],"unit":"L","digits":0}],[{"type":"question","text":"A 3D printer uses 14 g per piece and 30 g for setup. How many pieces from a 1 kg spool if I change the weight per piece?"},{"type":"text","text":"One setup leaves 970 g for printing. At 14 g each, you can print 69 complete pieces with 4 g left. Reduce each piece to 13 g and you get 74 pieces."},{"type":"range","id":"x","label":"Weight per piece","min":1,"max":100,"step":1,"value":14,"unit":"g"},{"type":"value","label":"Complete pieces","expr":["floor",["/",970,"x"]],"unit":"","digits":0},{"type":"value","label":"Filament left","expr":["-",970,["*","x",["floor",["/",970,"x"]]]],"unit":"g","digits":0}]];
+const titles=['Star trails','Two hours of sky','Sun on the sofa','Moving the sofa','Batch size','Doubling','Road trip','Day pass','Square area','Dinner split','Three against two','Capital city','Quick math','Paint estimate','Snow poem','Weather','Pendulum','Stride length','Rain barrels','Filament']
+const pick = document.querySelector('#picker')
+const replay = document.querySelector('#replay')
+let index=0, timer, finish
+titles.forEach((name,i)=>{el('option','',pick,name).value=i})
+function show(i,play=false) {
+  clearTimeout(timer)
+  index=(i+examples.length)%examples.length
+  pick.selectedIndex=index
+  document.querySelector('#count').textContent=(index+1)+' / '+examples.length
+  host.replaceChildren()
+  const append = answer(host), queue = examples[index].slice()
+  finish=()=>{
+    clearTimeout(timer)
+    timer=undefined
+    queue.splice(0).forEach(append)
+    replay.textContent='Replay stream'
+  }
+  function step() {
+    append(queue.shift())
+    if(queue.length) {
+      replay.textContent='Finish replay'
+      timer=setTimeout(step,760)
+    } else {
+      timer=undefined
+      replay.textContent='Replay stream'
+    }
+  }
+  if(play) step()
+  else finish()
+}
+pick.onchange=()=>show(pick.selectedIndex)
+document.querySelector('#prev').onclick=()=>show(index-1)
+document.querySelector('#next').onclick=()=>show(index+1)
+replay.onclick=()=>timer?finish():show(index,true)
+function snapshot() {
+  finish()
+  // Preserve the explored state separately so the original question stays intact.
+  const inputs=Array.from(host.querySelectorAll('input'),s=>Number(s.value))
+  const pole=host.querySelector('.sky')?.dataset.position
+  const restore=';restore('+JSON.stringify(inputs)+','+(pole||'null')+')'
+  const calls=examples[index].map(block=>'accept('+JSON.stringify(block).replaceAll('<','\\u003c')+')').join(';')
+  const bootstrap='<script>'+document.querySelector('script').textContent+'<\/script>'
+  const source='<!doctype html><html lang="en">'+document.head.outerHTML+'<body><header>'+document.querySelector('.brand').outerHTML+'</header><main></main>'+bootstrap+'<script>'+calls+restore+'<\/script></body></html>'
+  return source
+}
+document.querySelector('#save').onclick=()=>{
+  const source=snapshot()
+  const a=document.createElement('a')
+  a.download=titles[index].toLowerCase().replaceAll(' ','-')+'.html'
+  a.href=URL.createObjectURL(new Blob([source],{type:'text/html'}))
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+show(0)
+</script>
+<script>(() => {
+  // ../src/calc.js
+  function calc(expr, vars) {
+    if (typeof expr === "number") return expr;
+    if (typeof expr === "string") return vars[expr];
+    const [op, left, right] = expr;
+    const a = calc(left, vars);
+    if (op === "sqrt") return Math.sqrt(a);
+    if (op === "floor") return Math.floor(a);
+    const b = calc(right, vars);
+    switch (op) {
+      case "+":
+        return a + b;
+      case "-":
+        return a - b;
+      case "*":
+        return a * b;
+      case "/":
+        return a / b;
+      case "^":
+        return a ** b;
+    }
+  }
+  function format(value, unit, digits) {
+    if (!Number.isFinite(value)) return "Unavailable";
+    const n = value.toLocaleString("en-US", {
+      minimumFractionDigits: digits ?? 0,
+      maximumFractionDigits: digits ?? 6
+    });
+    return unit === "$" ? n.replace(/^(-?)/, "$1$") : n + (unit ? " " + unit : "");
+  }
+
+  // ../core/formula.ts
+  function formulaTree(source) {
+    if (typeof source !== "string" || source.length > 200) throw Error("Invalid formula");
+    const tokens = source.match(/(?:\d*\.)?\d+|[a-z]+|[^\s]/gi) ?? [];
+    let index2 = 0;
+    const at = () => tokens[index2];
+    function take(symbol) {
+      if (at() !== symbol) throw Error("Unexpected token");
+      index2++;
+    }
+    function group() {
+      take("(");
+      const node = parse(0);
+      take(")");
+      return node;
+    }
+    function parse(minimum) {
+      let left;
+      const first = at();
+      if (first === "(") left = group();
+      else {
+        index2++;
+        if (first === "x") left = "x";
+        else if (first === "pi") left = Math.PI;
+        else if (first === "sqrt") left = ["sqrt", group()];
+        else if (first === "-") left = ["-", 0, parse(3)];
+        else if (Number.isFinite(Number(first))) left = Number(first);
+        else throw Error("Expected a number, x, pi or sqrt");
+      }
+      while (index2 < tokens.length) {
+        const op = at();
+        const priority = op === "^" ? 3 : op === "*" || op === "/" ? 2 : op === "+" || op === "-" ? 1 : 0;
+        if (!priority || priority < minimum) break;
+        index2++;
+        left = [op, left, parse(op === "^" ? priority : priority + 1)];
+      }
+      return left;
+    }
+    const tree = parse(0);
+    if (index2 !== tokens.length || !tokens.includes("x")) throw Error("Expected a formula in x");
+    return tree;
+  }
+
+  // ../validate.mjs
+  function check(condition) {
+    if (!condition) throw Error("Unsupported answer block");
+  }
+  var label = (s) => typeof s === "string" && s.trim().length > 0 && s.length <= 60;
+  var num = (n) => Number.isFinite(n) && Math.abs(n) <= 1e9;
+  var grid = (v, min, max, step) => num(v) && v >= min && v <= max && Math.abs((v - min) / step - Math.round((v - min) / step)) < 1e-6;
+  function expression(e, vars, depth = 0) {
+    check(depth <= 8);
+    if (num(e) || typeof e === "string" && vars.has(e)) return;
+    check(Array.isArray(e));
+    const [op, a, b] = e;
+    check(e.length === 2 ? ["sqrt", "floor"].includes(op) : e.length === 3 && ["+", "-", "*", "/", "^"].includes(op));
+    expression(a, vars, depth + 1);
+    if (e.length === 3) expression(b, vars, depth + 1);
+  }
+  function validator({ embedded = false } = {}) {
+    let count = embedded ? 2 : 0, scene = false, plot = false, values = 0;
+    const vars = /* @__PURE__ */ new Set();
+    return (raw) => {
+      check(raw.length < 4096 && count < 16);
+      const b = JSON.parse(raw);
+      check(b && typeof b === "object" && !Array.isArray(b));
+      const { type, text, id, min, max, step, value, unit, digits, expr, x } = b;
+      if (count === 0) check(type === "question");
+      if (count === 1) check(type === "text");
+      if (type === "text" || type === "question") {
+        check(type !== "question" || count === 0);
+        check(typeof text === "string" && text.trim() && text.length <= 500);
+      } else if (type === "room" || type === "sky") {
+        check(!scene && !vars.size);
+        if (type === "room") check(grid(b.angle, 4, 70, 1) && grid(b.distance, 1, 4, 0.1));
+        else check(grid(b.minutes, 1, 360, 1));
+        scene = true;
+      } else {
+        check(!scene && label(b.label));
+        if (type !== "plot") check(typeof unit === "string" && unit.length <= 24);
+        if (type === "range") {
+          check(["x", "y"].includes(id) && !vars.has(id));
+          check([min, max, step].every(num) && min < max && step > 0 && (max - min) / step >= 0.999999999999 && (max - min) / step <= 1000.000001 && grid(value, min, max, step));
+          vars.add(id);
+        } else {
+          expression(expr, vars);
+          if (type === "value") {
+            check(vars.size && values < 4 && grid(digits, 0, 3, 1));
+            values++;
+          } else {
+            check(type === "plot" && !plot && vars.has(x));
+            plot = true;
+          }
+        }
+      }
+      count++;
+      return b;
+    };
+  }
+
+  // ../core/blocks.ts
+  function stringField(value) {
+    if (typeof value !== "string" || !value.startsWith('"') || !value.endsWith('"')) return value;
+    const decoded = JSON.parse(value);
+    if (typeof decoded !== "string") throw Error("Expected a string");
+    return decoded;
+  }
+  function blocksFor(input) {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw Error("Expected a scene");
+    const args = input;
+    const { scene, minutes, angle, distance } = args;
+    const validate = validator({ embedded: true });
+    const fields = (keys) => {
+      if (Object.keys(args).some((k) => k !== "scene" && !keys.includes(k))) throw Error("Unexpected field");
+    };
+    if (scene === "sky") {
+      fields(["minutes"]);
+      return [validate(JSON.stringify({ type: scene, minutes: minutes === void 0 ? 90 : minutes }))];
+    }
+    if (scene === "room") {
+      fields(["angle", "distance"]);
+      return [validate(JSON.stringify({ type: scene, angle, distance }))];
+    }
+    fields(["label", "unit", "min", "max", "step", "value", "result", "resultUnit", "digits", "formula"]);
+    if (scene !== "math") throw Error("Unknown scene");
+    const { min, max, step, value, digits } = args;
+    const label2 = stringField(args.label);
+    const unit = stringField(args.unit);
+    const result = stringField(args.result);
+    const resultUnit = stringField(args.resultUnit);
+    const formula = stringField(args.formula);
+    for (const text of [label2, unit, result, resultUnit]) {
+      if (typeof text !== "string" || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(text)) throw Error("Invalid display text");
+    }
+    if (typeof min !== "number" || typeof max !== "number" || typeof step !== "number" || typeof value !== "number" || typeof resultUnit !== "string" || typeof result !== "string") throw Error("Invalid axis");
+    const range = validate(JSON.stringify({ type: "range", id: "x", label: label2, unit, min, max, step, value }));
+    const expr = formulaTree(formula);
+    const output = validate(JSON.stringify({ type: "value", label: result, expr, unit: resultUnit, digits }));
+    const plot = validate(JSON.stringify({
+      type: "plot",
+      label: resultUnit ? result + " (" + resultUnit + ")" : result,
+      x: "x",
+      expr
+    }));
+    const scale = 1e6;
+    function scaled(x) {
+      const n = Math.round(x * scale);
+      if (n / scale !== x) throw Error("Excess slider precision");
+      return n;
+    }
+    const start = scaled(min), end = scaled(max), increment = scaled(step);
+    if ((end - start) % increment || (scaled(value) - start) % increment) throw Error("Off-grid value");
+    function check2(x) {
+      if (!Number.isFinite(calc(expr, { x }))) throw Error("Non-finite result");
+    }
+    check2(value);
+    for (let i = start; i <= end; i += increment) check2(i / scale);
+    for (let i = 0; i <= 128; i++) check2(min + (max - min) * i / 128);
+    return [range, output, plot];
+  }
+
+  // ../core/index.mjs
+  function skyDegrees(minutes) {
+    return minutes * 360 / 1436.07;
+  }
+  function summarize(input) {
+    const [scene, result] = blocksFor(input);
+    if (scene.type === "sky") {
+      const angle = skyDegrees(scene.minutes).toFixed(1);
+      return `In ${scene.minutes} min the sky appears to turn ${angle}\xB0 around the celestial pole. Double the exposure to double the angle.`;
+    }
+    if (scene.type === "room") {
+      const slope = Math.tan(scene.angle * Math.PI / 180);
+      const lit = Math.max(0, Math.min(1, 1.95 / slope - scene.distance) - Math.max(0, 0.4 / slope - scene.distance));
+      const pct = Math.round(lit * 100);
+      const amount = pct === 0 && lit > 0 ? "<1" : pct === 100 && lit < 1 ? ">99" : pct;
+      return `At ${scene.angle}\xB0 and ${scene.distance} m, ${amount}% of the one-metre seat receives direct light. Assumes perpendicular sunlight, a clear window 0.85\u20132.4 m above the floor and a 0.45 m seat.`;
+    }
+    const points = [.../* @__PURE__ */ new Set([scene.min, scene.value, scene.max])];
+    return `${scene.label} \u2192 ${result.label}
+` + points.map(
+      (x) => format(x, scene.unit) + " \u2192 " + format(calc(result.expr, { x }), result.unit, result.digits)
+    ).join("\n");
+  }
+
+  // ../core/scene.mjs
+  function sceneAnswer(input) {
+    const blocks = blocksFor(input);
+    const [first, result] = blocks;
+    let question, text;
+    if (first.type === "range") {
+      question = first.label + " and " + result.label.toLowerCase();
+      text = "Move the slider to follow the marked point on the curve.";
+    } else if (first.type === "sky") {
+      question = "Why do star trails curve?";
+      text = "As Earth turns, the stars appear to circle the celestial pole. Drag the pole or change the exposure to see the arcs change.";
+    } else {
+      question = "Will the sunlight reach the seat?";
+      text = summarize(input);
+    }
+    return [{ type: "question", text: question }, { type: "text", text }, ...blocks];
+  }
+
+  // ../tui/pendulum.json
+  var pendulum_default = {
+    scene: "math",
+    label: "Pendulum length",
+    unit: "m",
+    min: 0.1,
+    max: 4,
+    step: 0.1,
+    value: 1,
+    result: "Period",
+    resultUnit: "s",
+    digits: 2,
+    formula: "2*pi*sqrt(x/9.81)"
+  };
+
+  // ../tui/sky.json
+  var sky_default = { scene: "sky", minutes: 90 };
+
+  // share.js
+  var slot = examples.length;
+  var edit = document.querySelector("#edit");
+  var form = document.querySelector("#formula-form");
+  var field = document.querySelector("#formula");
+  var share = document.querySelector("#share");
+  var notice = document.querySelector("#notice");
+  var custom;
+  function selected() {
+    if (index === slot) return custom;
+    if (index === 16) return pendulum_default;
+    return null;
+  }
+  function sync() {
+    const spec = selected();
+    field.value = spec?.formula || pendulum_default.formula;
+    share.hidden = !spec;
+    notice.textContent = "";
+  }
+  function display(spec) {
+    if (spec?.scene !== "math") throw Error();
+    const blocks = sceneAnswer(spec);
+    if (!custom) {
+      titles.push("Shared formula");
+      el("option", "", pick, titles[slot]).value = slot;
+    }
+    custom = spec;
+    examples[slot] = blocks;
+    show(slot);
+    sync();
+  }
+  function toggle(open) {
+    edit.setAttribute("aria-expanded", String(open));
+    form.hidden = !open;
+    if (open) field.focus();
+  }
+  function loadLink() {
+    toggle(false);
+    show(0);
+    sync();
+    const hash = location.hash;
+    try {
+      if (hash === "#pendulum") display(pendulum_default);
+      else if (hash.startsWith("#spec=")) {
+        if (hash.length > 8192) throw Error();
+        const spec = JSON.parse(decodeURIComponent(hash.slice(6)));
+        if (link(spec).length > 8100) throw Error();
+        display(spec);
+      }
+    } catch {
+      notice.textContent = "This formula link is invalid. Try a new formula.";
+    }
+  }
+  function link(spec) {
+    const hash = "#spec=" + encodeURIComponent(JSON.stringify(spec));
+    if (hash.length > 8192) throw Error();
+    return hash;
+  }
+  edit.onclick = () => toggle(form.hidden);
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const formula = field.value.trim();
+    const spec = formula === pendulum_default.formula ? pendulum_default : {
+      scene: "math",
+      label: "x",
+      unit: "",
+      min: 0.1,
+      max: 10,
+      step: 0.1,
+      value: 1,
+      result: "f(x)",
+      resultUnit: "",
+      digits: 2,
+      formula
+    };
+    try {
+      display(spec);
+      history.pushState(null, "", link(spec));
+    } catch {
+      notice.textContent = "Check the expression. It must give finite results across the slider.";
+    }
+  };
+  share.onclick = async () => {
+    finish();
+    const value = Number(host.querySelector("input[type=range]").value);
+    const hash = link({ ...selected(), value });
+    history.replaceState(null, "", hash);
+    try {
+      await navigator.clipboard.writeText(location.href);
+      notice.textContent = "Link copied with the current slider value.";
+    } catch {
+      notice.textContent = "Copy the link from the address bar.";
+    }
+  };
+  function browse() {
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    sync();
+  }
+  pick.addEventListener("change", browse);
+  for (const id of ["prev", "next"]) document.getElementById(id).addEventListener("click", browse);
+  window.addEventListener("hashchange", loadLink);
+  examples[0] = sceneAnswer(sky_default);
+  examples[16] = sceneAnswer(pendulum_default);
+  loadLink();
+})();
+</script></body></html>

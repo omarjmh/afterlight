@@ -6,15 +6,15 @@ async function main() {
     if (process.argv.length !== 3) process.exitCode = 1
     return
   }
-  const { mathScene, viewer } = await import('./viewer.mjs')
+  const { terminalScene, viewer } = await import('./viewer.mjs')
   let scene
   try {
     const path = process.argv[2]
     const file = statSync(path)
     if (!file.isFile() || file.size > 16384) throw Error()
-    scene = mathScene(JSON.parse(readFileSync(path, 'utf8')))
+    scene = terminalScene(JSON.parse(readFileSync(path, 'utf8')))
   } catch {
-    console.error('Afterlight needs one valid math scene. See tui/pendulum.json.')
+    console.error('Afterlight needs one valid sky or math scene. See tui/sky.json or tui/pendulum.json.')
     process.exitCode = 1
     return
   }
