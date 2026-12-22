@@ -1,4 +1,4 @@
-const titles=['Star trails','Two hours of sky','Sun on the sofa','Moving the sofa','Batch size','Doubling','Road trip','Day pass','Square area','Dinner split','Three against two','Capital city','Quick math','Paint estimate','Snow poem','Weather','Pendulum','Stride length','Rain barrels','Filament']
+const titles=['Star trails','Two hours of sky','Sun on the sofa','Moving the sofa','Batch size','Doubling','Road trip','Day pass','Square area','Dinner split','Three against two','Capital city','Quick math','Paint estimate','Snow poem','Weather','Pendulum','Stride length','Rain barrels','Filament','Wildfire']
 const pick = document.querySelector('#picker')
 const replay = document.querySelector('#replay')
 let index=0, timer, finish

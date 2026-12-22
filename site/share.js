@@ -1,5 +1,6 @@
 import { sceneAnswer } from '../core/scene.mjs'
 import pendulum from '../tui/pendulum.json'
+import wildfire from '../tui/wildfire.json'
 import sky from '../tui/sky.json'
 
 // The gallery owns selection, replay and offline export. Reuse one additional
@@ -46,6 +47,7 @@ function loadLink() {
   const hash = location.hash
   try {
     if (hash === '#pendulum') display(pendulum)
+    else if (hash === '#wildfire') show(20)
     else if (hash.startsWith('#spec=')) {
       if (hash.length > 8192) throw Error()
       const spec = JSON.parse(decodeURIComponent(hash.slice(6)))
@@ -92,9 +94,14 @@ function browse() {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   sync()
 }
+document.querySelector("#blaze").onclick = () => {
+  if (location.hash === "#wildfire") loadLink()
+  else location.hash = "wildfire"
+}
 pick.addEventListener('change', browse)
 for (const id of ['prev', 'next']) document.getElementById(id).addEventListener('click', browse)
 window.addEventListener('hashchange', loadLink)
 examples[0] = sceneAnswer(sky)
+examples[20] = sceneAnswer(wildfire)
 examples[16] = sceneAnswer(pendulum)
 loadLink()

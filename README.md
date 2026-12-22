@@ -1,10 +1,24 @@
 # Afterlight
 
-**[Drag the stars in your browser](https://omarjmh.github.io/afterlight/)** · **[Try a formula](https://omarjmh.github.io/afterlight/#pendulum)** · [Install in an agent](QUICKSTART.md)
+**[Steer a wildfire](https://omarjmh.github.io/afterlight/#wildfire)** · **[Drag the stars in your browser](https://omarjmh.github.io/afterlight/)** · **[Try a formula](https://omarjmh.github.io/afterlight/#pendulum)** · [Install in an agent](QUICKSTART.md)
 
 Afterlight turns a small JSON tool call into an interactive answer. The model describes the scene once. A local renderer draws it and handles every drag and keystroke, so adjusting a slider costs zero extra model calls or tokens.
 
-This is the entire star field request for both **Pi Roam** and the **Vercel TUI** viewer.
+[Drag across the fire](https://omarjmh.github.io/afterlight/#wildfire) to reverse the wind. The flames, smoke and embers turn together. The illustration cannot predict a real fire. **Pi Roam** and the standalone **Vercel TUI** viewer both accept this request.
+
+```json
+{"scene":"wildfire","wind":25}
+```
+
+With Pi Roam running and Git, Node.js and npm on the server's PATH, install the plugin from GitHub.
+
+```sh
+pi-roam plugin install https://github.com/omarjmh/afterlight
+```
+
+Review the trust prompt. Ask “How does wind change a wildfire?” in a new chat. [Installation, ZIP fallback and removal](roam/README.md).
+
+For star trails, change the scene and set the exposure in minutes.
 
 ```json
 {"scene":"sky","minutes":90}
@@ -14,7 +28,7 @@ This is the entire star field request for both **Pi Roam** and the **Vercel TUI*
 
 For a graph, the model supplies a formula, labels and a slider range. Try `2*pi*sqrt(x/9.81)` for a pendulum, then change it to `x^2`. The sandboxed arithmetic parser accepts numbers, `x`, `pi`, `sqrt`, parentheses and `+ - * / ^`. It builds an expression tree and never uses `eval`. Each new renderer can serve every integration that supports its scene.
 
-On the [live site](https://omarjmh.github.io/afterlight/#pendulum), select **Try a formula**, edit the expression and choose **Plot**. **Copy link** includes the formula and current slider value in the URL fragment. Anyone with that link can read the data. **Save answer** exports one interactive offline page. The [offline gallery](https://github.com/omarjmh/afterlight/releases/latest/download/Afterlight.html) contains 20 examples.
+On the [live site](https://omarjmh.github.io/afterlight/#pendulum), select **Try a formula**, edit the expression and choose **Plot**. **Copy link** includes the formula and current slider value in the URL fragment. Anyone with that link can read the data. **Save answer** exports one interactive offline page. The [offline gallery](https://github.com/omarjmh/afterlight/releases/latest/download/Afterlight.html) contains 21 examples.
 
 ## Pick a starting point
 
@@ -39,7 +53,7 @@ Or explore the same data in a [standalone terminal viewer](tui/README.md) built 
 
 ```sh
 npm ci --prefix tui --ignore-scripts --omit=optional
-node tui/cli.mjs tui/sky.json
+node tui/cli.mjs tui/wildfire.json
 # Press q to quit before opening the graph.
 node tui/cli.mjs tui/pendulum.json
 ```
@@ -50,11 +64,11 @@ On the graph, press **End** to move from one metre to four. The period doubles. 
 
 Agents use their configured providers, including local models such as Qwen. Afterlight validates each scene before rendering. A simple fact can stay plain text.
 
-This is a **developer preview**. Models can skip a useful card or choose an incorrect formula. The sky and room are illustrations. Native controls vary by host. The [verification notes](QUICKSTART.md#what-we-tested) explain which checks used a real model and which used fixtures.
+This is a **developer preview**. Models can skip a useful card or choose an incorrect formula. The sky, room and fire are illustrations. Native controls vary by host. The [verification notes](QUICKSTART.md#what-we-tested) explain which checks used a real model and which used fixtures.
 
 ## Build and test
 
-Use Python 3 and Node.js 24. Running `python3 package.py` rebuilds the gallery and the three ZIPs. To run the core tests, install the DOM test dependency in a disposable checkout.
+Use Python 3 and Node.js 24. Running `python3 package.py` rebuilds the gallery, the Git plugin bundle in `roam/visual.js` and the three ZIPs. To run the core tests, install the DOM test dependency in a disposable checkout.
 
 ```sh
 npm install --no-save --package-lock=false --ignore-scripts linkedom@0.16.11

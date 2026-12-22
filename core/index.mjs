@@ -8,10 +8,12 @@ export { description, instructions } from './prompts.mjs'
 export const inputSchema = {
   type: 'object',
   properties: {
-    scene: { type: 'string', enum: ['sky', 'room', 'math'] },
+    scene: { type: 'string', enum: ['sky', 'room', 'wildfire', 'math'] },
     minutes: { type: 'integer', minimum: 1, maximum: 360 },
     angle: { type: 'integer', minimum: 4, maximum: 70 },
     distance: { type: 'number', minimum: 1, maximum: 4 },
+    wind: { type: 'integer', minimum: 0, maximum: 60 },
+    dir: { type: 'integer', minimum: -90, maximum: 90 },
     label: { type: 'string', minLength: 1, maxLength: 60 },
     unit: { type: 'string', maxLength: 24 },
     min: { type: 'number' }, max: { type: 'number' },
@@ -39,6 +41,13 @@ export function summarize(input) {
     const pct = Math.round(lit * 100)
     const amount = pct === 0 && lit > 0 ? '<1' : pct === 100 && lit < 1 ? '>99' : pct
     return `At ${scene.angle}° and ${scene.distance} m, ${amount}% of the one-metre seat receives direct light. Assumes perpendicular sunlight, a clear window 0.85–2.4 m above the floor and a 0.45 m seat.`
+  }
+  if (scene.type === 'wildfire') {
+    const direction = scene.dir === 0 ? 'straight up' :
+      `${Math.abs(scene.dir)}° ${scene.dir < 0 ? 'left' : 'right'} of vertical`
+    const motion = scene.wind === 0 ? 'At 0 km/h the flames rise upright.' :
+      `Wind at ${scene.wind} km/h blows ${direction} and carries embers with it.`
+    return `${motion} This illustration cannot predict a real fire.`
   }
   const points = [...new Set([scene.min, scene.value, scene.max])]
   return `${scene.label} → ${result.label}\n` + points.map(x =>

@@ -12,6 +12,9 @@ export function sceneAnswer(input) {
   } else if (first.type === 'sky') {
     question = 'Why do star trails curve?'
     text = 'As Earth turns, the stars appear to circle the celestial pole. Drag the pole or change the exposure to see the arcs change.'
+  } else if (first.type === 'wildfire') {
+    question = 'How does wind change a wildfire?'
+    text = 'Turn the wind and change its speed. Watch how the flames lean and the embers travel. This illustration cannot predict a real fire.'
   } else {
     question = 'Will the sunlight reach the seat?'
     text = summarize(input)
