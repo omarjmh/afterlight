@@ -29,6 +29,10 @@ export function blocksFor(input: unknown): unknown[] {
 		fields(["angle", "distance"]);
 		return [validate(JSON.stringify({ type: scene, angle, distance }))];
 	}
+	if (scene === "wildfire") {
+		fields(["wind", "dir"]);
+		return [validate(JSON.stringify({ type: scene, wind: args.wind, dir: args.dir }))];
+	}
 	fields(["label", "unit", "min", "max", "step", "value", "result", "resultUnit", "digits", "formula"]);
 	if (scene !== "math") throw Error("Unknown scene");
 	const { min, max, step, value, digits } = args;

@@ -1,0 +1,13 @@
+.fire-scene {
+  background:#fffaf0;color:#281714;border-radius:20px;overflow:hidden;
+  border:2px solid #fa833b;box-shadow:0 3px 14px #9f390d14;
+  font:500 15px/1.3 system-ui,sans-serif;position:relative;
+}
+.fire-scene canvas{display:block;width:100%;height:auto;cursor:ew-resize;touch-action:none}
+.fire-controls{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:16px 4% 5px}
+.fire-controls label{min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 6px}
+.fire-controls strong{color:#b5320a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fire-controls input[type=range]{accent-color:#d13b0d;cursor:ew-resize;touch-action:pan-y}
+.fire-info{padding:0 4% 10px;display:flex;align-items:center;justify-content:space-between;color:#744639;font-size:12px;gap:10px}
+.fire-info button{color:#81351c;min-height:34px;font-weight:650}
+@media(max-width:510px){.fire-controls{font-size:13px;gap:5%}.fire-info{font-size:11px}}

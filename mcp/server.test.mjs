@@ -96,6 +96,7 @@ test('sandboxed app handshake, replay, editing, cancellation and phone width',
     assert.equal(await slider.inputValue(), '4')
     assert.equal(await slider.evaluate(s => s === document.activeElement), true)
     for (const [input, label] of [
+      [{ scene: 'wildfire', wind: 25 }, 'Direction'],
       [{ scene: 'sky' }, 'Exposure in minutes'], [{ scene: 'room', angle: 28, distance: 3 }, 'Sun angle']
     ]) {
       await send('sendToolResult', await call(input))

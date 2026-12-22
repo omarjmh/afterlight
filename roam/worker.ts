@@ -7,10 +7,12 @@ import { blocksFor } from "./blocks.ts";
 import { afterlightPlugin } from "./plugin.ts";
 
 const parameters = obj({
-	scene: oneOf("sky", "room", "math"),
+	scene: oneOf("sky", "room", "wildfire", "math"),
 	minutes: opt(int({ min: 1, max: 360 })),
 	angle: opt(int({ min: 4, max: 70 })),
 	distance: opt(num({ min: 1, max: 4 })),
+	wind: opt(int({ min: 0, max: 60 })),
+	dir: opt(int({ min: -90, max: 90 })),
 	label: opt(str({ min: 1, max: 60 })),
 	unit: opt(str({ max: 24 })),
 	min: opt(num()),
@@ -45,7 +47,9 @@ const afterlight = defineTool({
 		}
 		const assumptions = args.scene === "room"
 			? " State assumptions of perpendicular sun, unobstructed window from 0.85 to 2.4 m above the floor and 0.45 m seat height."
-			: "";
+			: args.scene === "wildfire"
+				? " Describe how the wind bends flames and carries embers. Never predict a real fire."
+				: "";
 		return {
 			output: [{ type: "text", text: "The illustration is already visible to the reader. Do not call afterlight again for this question. Answer in two concise sentences pointing out what to notice. No preamble, setup, or repetition." + assumptions }],
 		};

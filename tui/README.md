@@ -1,13 +1,30 @@
 # Afterlight in a terminal
 
-Change the exposure on a mountain sky or explore a formula on a live graph. This standalone Vercel TUI viewer uses the same scene files as the web renderer. Controls run locally. Use **r** to reset a scene or **q** or **Esc** to return to the shell.
+Steer the wind over a wildfire, change the exposure on a mountain sky or explore a formula on a live graph. This standalone Vercel TUI viewer uses the same scene files as the web renderer. Controls run locally. Use **r** to reset a scene or **q** or **Esc** to return to the shell.
 
-## Star trails
-
-Use Node.js 24 or later with the unpacked kit or a clone. Keep the project together so the viewer can load the shared engine. From the project root, run
+Use Node.js 24 or later with the unpacked kit or a clone. Keep the project together so the viewer can load the shared engine. From the project root, install the viewer with
 
 ```sh
 npm ci --prefix tui --ignore-scripts --omit=optional
+```
+
+## Wildfire
+
+```sh
+node tui/cli.mjs tui/wildfire.json
+```
+
+The [sample](wildfire.json) is just `{"scene":"wildfire","wind":25}`. Press **Home** and watch the flames rise upright. Press **End**, then tap **←** six times to see the flames and embers switch sides. This illustration cannot predict a real fire.
+
+- Use **↑** and **↓** to change wind speed in 5 km/h steps. **Home** sets 0 and **End** sets 60 km/h.
+- Use **←** and **→** to tilt the wind in 15° steps. Hold **Shift** with any arrow for single units, or drag either slider.
+- Press **Space** to pause or resume. **r** restores the initial wind and restarts the animation.
+
+Both fields are optional integers. `wind` ranges from 0 to 60 km/h and defaults to 25. `dir` is the angle from vertical, from −90° (left) to 90° (right), and defaults to 45°. Use a truecolor terminal with block glyphs, ideally at least 72 × 18. The minimum is 32 × 15. With `NO_COLOR=1`, the viewer uses shading characters for the flames.
+
+## Star trails
+
+```sh
 node tui/cli.mjs tui/sky.json
 ```
 

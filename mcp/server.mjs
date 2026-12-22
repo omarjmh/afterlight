@@ -11,8 +11,8 @@ const read = file => readFileSync(new URL(file, import.meta.url), 'utf8')
 
 // Bundle only trusted source files. All tool data arrives separately over MCP Apps.
 async function view() {
-  const css = ['../src/style.css', '../src/room.css', '../roam/inline.css', './view.css'].map(read).join('\n')
-  const contents = ['../src/sky.js', '../src/room.js', '../src/runtime.js', './view.js'].map(read).join('\n')
+  const css = ['../src/style.css', '../src/room.css', '../src/wildfire.css', '../roam/inline.css', './view.css'].map(read).join('\n')
+  const contents = ['../src/sky.js', '../src/room.js', '../src/wildfire.js', '../src/runtime.js', './view.js'].map(read).join('\n')
   const result = await build({
     stdin: { contents, resolveDir: import.meta.dirname, sourcefile: 'afterlight.js' },
     bundle: true, platform: 'browser', write: false, minify: true, logLevel: 'silent'
@@ -25,7 +25,7 @@ async function view() {
 <main></main><script>${script}</script></body></html>`
 }
 
-const server = new McpServer({ name: 'afterlight', version: '0.1.0' }, { instructions })
+const server = new McpServer({ name: 'afterlight', version: '0.3.0' }, { instructions })
 const ui = { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } }
 let html
 registerAppResource(server, 'Interactive answer', resourceUri, { _meta: { ui } }, async () => ({

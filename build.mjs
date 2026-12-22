@@ -16,20 +16,20 @@ if(process.argv[2]==='--scene') {
     process.exit(1)
   }
 }
-const script = ['sky','room','calc','runtime'].map(name=>read('./src/'+name+'.js').replace(/^export /gm, '')).join('\n')
+const script = ['sky','room','wildfire','calc','runtime'].map(name=>read('./src/'+name+'.js').replace(/^export /gm, '')).join('\n')
 const encode = data => JSON.stringify(data).replaceAll('<','\\u003c')
 const brand = `<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#183663"/><path fill="#ffdda6" d="M16 3 Q16 16 29 16 Q16 16 16 29 Q16 16 3 16 Q16 16 16 3"/></svg>Afterlight</div>`
 const nav = `<nav><button id="prev" aria-label="Previous answer">←</button><select aria-label="Example answer" id="picker"></select><button id="next" aria-label="Next answer">→</button></nav>`
 write(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Afterlight</title><style>${read('./src/style.css')}${read('./src/room.css')}</style></head>
+<title>Afterlight</title><style>${read('./src/style.css')}${read('./src/room.css')}${read('./src/wildfire.css')}</style></head>
 <body><header>${brand}${gallery?nav:''}</header><main></main>
 <script>${script}
 const host = document.querySelector('main')
 const accept = answer(host)</script>`)
 if(gallery) {
-  const data = Array.from({length:20},(_,i)=>{
+  const data = Array.from({length:21},(_,i)=>{
     const validate=validator()
     return read('./examples/'+String(i+1).padStart(2,'0')+'.jsonl').trim().split('\n').map(validate)
   })

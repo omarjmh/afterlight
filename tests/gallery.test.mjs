@@ -27,7 +27,7 @@ function page(source=html) {
 
 test('all first answers validate and reopen offline as single answers',()=>{
   const {run,$}=page()
-  for(let i=0;i<20;i++){
+  for(let i=0;i<21;i++){
     const raw=readFileSync(new URL('../examples/'+String(i+1).padStart(2,'0')+'.jsonl',import.meta.url),'utf8')
     const blocks=raw.trim().split('\n').map(validator())
     run('show('+i+')')

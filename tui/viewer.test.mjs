@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createTestApp } from 'tui'
 import { mathScene, terminalScene, viewer } from './viewer.mjs'
+import wildfire from './wildfire.json' with { type: 'json' }
 import sky from './sky.json' with { type: 'json' }
 import pendulum from './pendulum.json' with { type: 'json' }
 
@@ -91,7 +92,11 @@ test('redirected CLI returns plain text and never echoes malformed input', t => 
   const night = run(JSON.stringify(sky))
   assert.equal(night.status, 0)
   assert.match(night.stdout, /^In 90 min the sky appears to turn 22\.6° [^\n\x1b]+\n$/)
+  const fire = run(JSON.stringify(wildfire))
+  assert.equal(fire.status, 0)
+  assert.match(fire.stdout, /^[^\n\x1b]*25 km\/h[^\n\x1b]*45°[^\n\x1b]*\n$/)
   for (const input of [
+    JSON.stringify({ ...wildfire, dir: 'private' }),
     JSON.stringify({ ...sky, minutes: 361 }), JSON.stringify({ ...sky, label: 'private' }),
     'private', ' '.repeat(17000) + JSON.stringify(pendulum),
     JSON.stringify({ ...pendulum, result: '\x1b[2Jprivate' })
@@ -199,6 +204,100 @@ test('sky supports resizing and exit in a tiny pane', () => {
   app.press('escape')
   app.resize(150, 80)
   assert.ok(app.find('60.2° rotation'))
+  app.press('q')
+  assert.equal(exits, 2)
+})
+
+const fire = (scene = wildfire, quit = () => {}) => createTestApp({
+  columns: 50, rows: 25, ...viewer(terminalScene(scene), quit)
+})
+
+test('wildfire accepts the tiny scene and validates both controls', () => {
+  assert.deepEqual(wildfire, { scene: 'wildfire', wind: 25 })
+  assert.deepEqual(terminalScene({ scene: 'wildfire' }).initial, { wind: 25, dir: 45 })
+  for (const invalid of [
+    { wind: -1 }, { wind: 61 }, { wind: '25' }, { wind: 25.0000001 },
+    { dir: -91 }, { dir: 91 }, { dir: 1.5 }, { dir: null }, { angle: 45 }
+  ]) assert.throws(() => terminalScene({ ...wildfire, ...invalid }))
+})
+
+test('wind reverses the visible lean, with no tilt in still air', () => {
+  // In the center of the fire, brightness follows a flame up its slant.
+  // Compare the red channel of adjacent pixels along the two diagonals.
+  function difference(wind, dir) {
+    const app = fire({ ...wildfire, wind, dir })
+    function red(x, y) {
+      const cell = app.cell(x, 2 + (y >> 1))
+      return parseInt((y % 2 ? cell.bg : cell.fg).slice(1, 3), 16)
+    }
+    let left = 0, right = 0
+    for (let x = 15; x < 34; x++) {
+      for (let y = 1; y < 22; y++) {
+        left += Math.abs(red(x, y) - red(x - 1, y - 1))
+        right += Math.abs(red(x, y) - red(x + 1, y - 1))
+      }
+    }
+    return left - right
+  }
+  assert.ok(difference(60, 45) > 0)
+  assert.ok(difference(60, -45) < 0)
+  assert.equal(difference(0, -45), difference(0, 45))
+})
+
+test('wildfire animates, pauses, and restores the requested wind on reset', () => {
+  const app = fire({ ...wildfire, wind: 19, dir: -37 })
+  const colors = () => Array.from({ length: 48 }, (_, i) => app.cell(i + 1, 12).bg)
+  const first = colors()
+  app.advance(600)
+  assert.notDeepEqual(colors(), first)
+  app.input(' ')
+  assert.ok(app.find('Space play'))
+  const still = colors()
+  app.advance(1000)
+  assert.deepEqual(colors(), still)
+  app.press('space')
+  app.advance(200)
+  assert.notDeepEqual(colors(), still)
+  app.press('up')
+  app.press('shift+down')
+  app.press('right')
+  app.press('shift+left')
+  assert.ok(app.find('23 km/h'))
+  assert.ok(app.find('-23°'))
+  app.press('end')
+  app.press('up')
+  assert.ok(app.find('60 km/h'))
+  app.press('home')
+  app.press('down')
+  assert.ok(app.find('0 km/h'))
+  app.press('r')
+  assert.ok(app.find('19 km/h'))
+  assert.ok(app.find('-37°'))
+  assert.deepEqual(colors(), first)
+})
+
+test('wildfire sliders capture drags and survive resize', () => {
+  let exits = 0
+  const app = fire(wildfire, () => exits++)
+  const { x, y } = app.find('━')
+  app.click(x, y)
+  assert.ok(app.find('0 km/h'))
+  app.click(48, y)
+  app.press('right')
+  assert.ok(app.find('+90°'))
+  app.input('\x1b[<0;49;' + (y + 1) + 'M')
+  app.input('\x1b[<32;1;2M')
+  app.input('\x1b[<0;1;2m')
+  app.press('left')
+  assert.ok(app.find('-90°'))
+  assert.ok(app.find('0 km/h'))
+  app.resize(32, 15)
+  assert.ok(app.find('-90°'))
+  app.resize(25, 10)
+  assert.ok(app.find('Enlarge'))
+  app.press('escape')
+  app.resize(72, 18)
+  assert.ok(app.find('-90°'))
   app.press('q')
   assert.equal(exits, 2)
 })

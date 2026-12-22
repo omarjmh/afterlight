@@ -2,16 +2,18 @@
 
 [Try the live gallery](https://omarjmh.github.io/afterlight/) or open **Afterlight.html** in your browser. Try changing the exposure from a few minutes to three hours, then drag the white pole across the sky. Choose **Save answer** to give someone a single offline page that opens with your settings.
 
+[Try the wildfire](https://omarjmh.github.io/afterlight/#wildfire) or pick **Wildfire** in the offline gallery. Drag across the flames to turn the wind, then try the speed slider. **Pause** stops the animation while leaving the controls active. The illustration starts paused when the browser requests reduced motion. It cannot predict real fires.
+
 ## Choose how to use it
 
 | Where | First step | What appears |
 |---|---|---|
-| Browser | Open Afterlight.html | Twenty offline examples, including text-only answers |
-| Pi Roam 1.10 | Build with `node prepare-roam.mjs ../afterlight-plugin` or unzip afterlight-roam.zip separately, then [install the plugin](roam/README.md) | An inline sky, sunlit room or graph |
+| Browser | Open Afterlight.html | 21 offline examples, including text-only answers |
+| Pi Roam 1.10 | [Install from GitHub or an extracted ZIP](roam/README.md) | An inline wildfire, sky, sunlit room or graph |
 | Pi CLI 1.9.1 | From this folder run `pi -e "$PWD/pi-extension/index.ts"` | A chart in chat. Type **/explore** and use arrow keys. Esc returns to chat. |
 | Codex, Claude Code, OpenCode, Pi, DeepSeek Harness | Install the skill below | An HTML file you can open locally |
 | An MCP Apps client that can launch local servers | [Connect the local server](mcp/README.md) | A card in compatible hosts. Other clients receive a text summary. |
-| Standalone terminal | [Run the Vercel TUI viewer](tui/README.md) | A star field or graph with keyboard and mouse controls |
+| Standalone terminal | [Run the Vercel TUI viewer](tui/README.md) | A wildfire, star field or graph with keyboard and mouse controls |
 
 Use **Node.js 24** for the agent integrations. Keep the unpacked folder together, outside node_modules. No model, provider credentials or hosted service are included. An existing agent uses its configured model and normal billing. Pick one integration per host to avoid competing tools.
 

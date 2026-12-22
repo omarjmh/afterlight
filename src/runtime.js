@@ -52,6 +52,7 @@ function answer(host) {
       case 'question': document.title=b.text; el('h1','',host,b.text);break
       case 'text': el('p','',host,b.text);break
       case 'room': mountRoom(host,b);break
+      case 'wildfire': mountWildfire(host,b);break
       case 'sky': mountSky(host,b);break
       case 'range': {
         const label=el('label','variable',host)

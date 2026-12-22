@@ -14,7 +14,7 @@ async function main() {
     if (!file.isFile() || file.size > 16384) throw Error()
     scene = terminalScene(JSON.parse(readFileSync(path, 'utf8')))
   } catch {
-    console.error('Afterlight needs one valid sky or math scene. See tui/sky.json or tui/pendulum.json.')
+    console.error('Afterlight needs one valid sky, wildfire or math scene. See tui/README.md.')
     process.exitCode = 1
     return
   }

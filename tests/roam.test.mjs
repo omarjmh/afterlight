@@ -32,14 +32,17 @@ describe('packaged Roam plugin', () => {
     for (const name of ['plugin.json', 'plugin.ts', 'worker.ts', 'web.tsx', 'renderer.ts']) {
       assert.equal(read(name), source('roam/' + name))
     }
+    assert.equal(read('prompts.mjs'), source('core/prompts.mjs'))
     assert.equal(read('shared.js'), source('validate.mjs'))
+    assert.equal(source('roam/visual.js'), read('visual.js'), 'rebuild Git plugin with python3 package.py')
+    assert.deepEqual(JSON.parse(source('package.json')).chord.plugins, ['roam'])
     const visual = await import(pathToFileURL(file('visual.js')))
     assert.equal(typeof visual.answer, 'function')
     assert.equal(typeof visual.restore, 'function')
-    for (const name of ['sky', 'room', 'calc', 'runtime']) {
+    for (const name of ['sky', 'room', 'wildfire', 'calc', 'runtime']) {
       assert.ok(read('visual.js').includes(source('src/' + name + '.js').replace(/^export /gm, '')), name)
     }
-    for (const path of ['src/style.css', 'src/room.css', 'roam/inline.css']) {
+    for (const path of ['src/style.css', 'src/room.css', 'src/wildfire.css', 'roam/inline.css']) {
       assert.ok(visual.styles.includes(source(path)), path)
     }
   })
@@ -47,6 +50,10 @@ describe('packaged Roam plugin', () => {
   test('blocksFor applies scene defaults and preserves explicit values', () => {
     assert.deepEqual(blocksFor({ scene: 'sky' }), [{ type: 'sky', minutes: 90 }])
     assert.deepEqual(blocksFor({ scene: 'sky', minutes: 360 }), [{ type: 'sky', minutes: 360 }])
+    assert.deepEqual(blocksFor({ scene: 'wildfire', wind: 25 }),
+      [{ type: 'wildfire', wind: 25, dir: 45 }])
+    assert.deepEqual(blocksFor({ scene: 'wildfire', wind: 0, dir: -90 }),
+      [{ type: 'wildfire', wind: 0, dir: -90 }])
     assert.throws(() => blocksFor({ scene: 'room' }))
     assert.throws(() => blocksFor({ scene: 'room', distance: 3 }))
     assert.throws(() => blocksFor({ scene: 'room', angle: 28 }))
@@ -99,6 +106,7 @@ describe('packaged Roam plugin', () => {
     for (const input of [
       null, [], { scene: 'unknown' }, { scene: 'sky', minutes: '90' },
       { scene: 'sky', minutes: 0 }, { scene: 'room', distance: 1.05 },
+      { scene: 'wildfire', dir: 91 }, { scene: 'wildfire', angle: 60 }, { scene: 'sky', wind: 5 },
       { scene: 'room', minutes: 60 }, { scene: 'sky', blocks: '[]' },
       { scene: 'math', blocks: '[]' }, { ...math, minutes: 30 }, { ...math, formula: ['x'] },
       { ...math, step: 0 }, { ...math, value: 1.05 }, { ...math, digits: 4 }

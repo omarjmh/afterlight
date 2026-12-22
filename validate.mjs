@@ -32,10 +32,17 @@ export function validator({embedded=false}={}) {
     if(type==='text'||type==='question') {
       check(type!=='question'||count===0)
       check(typeof text==='string' && text.trim() && text.length<=500)
-    } else if(type==='room'||type==='sky') {
+    } else if(type==='room'||type==='sky'||type==='wildfire') {
       check(!scene && !vars.size)
       if(type==='room') check(grid(b.angle,4,70,1) && grid(b.distance,1,4,.1))
-      else check(grid(b.minutes,1,360,1))
+      else if(type==='sky') check(grid(b.minutes,1,360,1))
+      else {
+        check(Object.keys(b).every(key=>['type','wind','dir'].includes(key)))
+        if(b.wind===undefined) b.wind=25
+        if(b.dir===undefined) b.dir=45
+        check(Number.isInteger(b.wind) && b.wind>=0 && b.wind<=60)
+        check(Number.isInteger(b.dir) && b.dir>=-90 && b.dir<=90)
+      }
       scene=true
     } else {
       check(!scene && label(b.label))
