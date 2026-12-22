@@ -5,7 +5,8 @@ import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync }
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createTestApp } from 'tui'
-import { mathScene, viewer } from './viewer.mjs'
+import { mathScene, terminalScene, viewer } from './viewer.mjs'
+import sky from './sky.json' with { type: 'json' }
 import pendulum from './pendulum.json' with { type: 'json' }
 
 const create = (scene = pendulum, quit = () => {}) => createTestApp({
@@ -87,7 +88,11 @@ test('redirected CLI returns plain text and never echoes malformed input', t => 
   const valid = run(JSON.stringify(pendulum))
   assert.equal(valid.status, 0)
   assert.equal(valid.stdout, 'Pendulum length 1 m → Period 2.01 s\n')
+  const night = run(JSON.stringify(sky))
+  assert.equal(night.status, 0)
+  assert.match(night.stdout, /^In 90 min the sky appears to turn 22\.6° [^\n\x1b]+\n$/)
   for (const input of [
+    JSON.stringify({ ...sky, minutes: 361 }), JSON.stringify({ ...sky, label: 'private' }),
     'private', ' '.repeat(17000) + JSON.stringify(pendulum),
     JSON.stringify({ ...pendulum, result: '\x1b[2Jprivate' })
   ]) {
@@ -101,4 +106,99 @@ test('redirected CLI returns plain text and never echoes malformed input', t => 
 test('numbers at decimal ties match the browser and MCP message', () => {
   const tie = { ...pendulum, min:0, max:1, step:0.05, value:0.15, formula:'x', digits:1 }
   assert.ok(create(tie).find('0.2 s'))
+})
+
+const night = (minutes = sky.minutes, quit = () => {}) => createTestApp({
+  columns: 55, rows: 24, ...viewer(terminalScene({ ...sky, minutes }), quit)
+})
+
+test('sky renders the requested exposure immediately and stays still', () => {
+  assert.deepEqual(sky, { scene: 'sky', minutes: 90 })
+  assert.equal(terminalScene({ scene: 'sky' }).initial, 90)
+  for (const minutes of [0, 1.5, 90.0000001, '90', null, 361]) {
+    assert.throws(() => terminalScene({ ...sky, minutes }))
+  }
+  assert.throws(() => terminalScene({ scene: 'room', angle: 14, distance: 2 }))
+  let previous = 0
+  for (const [minutes, degrees] of [[15, '3.8'], [90, '22.6'], [240, '60.2']]) {
+    const app = night(minutes)
+    assert.ok(app.find(minutes + ' min'))
+    assert.ok(app.find(degrees + '° rotation'))
+    assert.ok(app.find('WASD'))
+    const start = app.screen()
+    const stars = start.join('').match(/[\u2801-\u28ff]/g).length
+    assert.ok(stars > previous)
+    previous = stars
+    assert.notEqual(app.cell(3, 2).bg, app.cell(3, 7).bg)
+    app.advance(10000)
+    assert.deepEqual(app.screen(), start)
+  }
+})
+
+test('sky scrubs in both directions and preserves the initial state for reset', () => {
+  const app = night(15)
+  const start = app.screen()
+  for (let i = 0; i < 5; i++) app.press('right')
+  assert.deepEqual(app.screen(), night(90).screen())
+  for (let i = 0; i < 10; i++) app.press('right')
+  assert.deepEqual(app.screen(), night(240).screen())
+  app.press('left')
+  app.press('shift+right')
+  assert.ok(app.find('226 min'))
+  app.press('home')
+  app.press('left')
+  assert.ok(app.find('0.3°'))
+  app.press('end')
+  app.press('right')
+  assert.ok(app.find('90.2°'))
+  app.press('r')
+  assert.deepEqual(app.screen(), start)
+})
+
+test('mouse drags stay on their target and keyboard pole movement leaves exposure fixed', () => {
+  const app = night()
+  const start = app.screen()
+  const { x, y } = app.find('━')
+  app.click(x, y)
+  assert.ok(app.find('0.3°'))
+  function pointer(code, x, y, release = false) {
+    app.input('\x1b[<' + code + ';' + (x + 1) + ';' + (y + 1) + (release ? 'm' : 'M'))
+  }
+  pointer(0, x, y)
+  pointer(32, 54, 3)
+  pointer(0, 54, 3, true)
+  assert.ok(app.find('90.2°'))
+  app.press('r')
+  assert.deepEqual(app.screen(), start)
+  app.click(12, 5)
+  assert.equal(app.cell(12, 5).text, '✦')
+  pointer(0, 12, 5)
+  pointer(32, 22, 6)
+  pointer(0, 22, 6, true)
+  assert.equal(app.cell(22, 6).text, '✦')
+  app.press('w')
+  app.press('a')
+  assert.equal(app.cell(19, 5).text, '✦')
+  app.press('s')
+  app.press('d')
+  assert.equal(app.cell(22, 6).text, '✦')
+  assert.ok(app.find('90 min'))
+  assert.notDeepEqual(app.screen(), start)
+  app.press('r')
+  assert.deepEqual(app.screen(), start)
+})
+
+test('sky supports resizing and exit in a tiny pane', () => {
+  let exits = 0
+  const app = night(240, () => exits++)
+  app.resize(32, 15)
+  assert.ok(app.find('240 min'))
+  assert.ok(app.find('60.2°'))
+  app.resize(24, 5)
+  assert.ok(app.find('Enlarge'))
+  app.press('escape')
+  app.resize(150, 80)
+  assert.ok(app.find('60.2° rotation'))
+  app.press('q')
+  assert.equal(exits, 2)
 })

@@ -1,22 +1,31 @@
 # Afterlight
 
-Interactive answers for AI agents. Change the exposure on an illustrated night sky, move a sofa into the sun, or see why a longer pendulum swings more slowly.
+**[Drag the stars in your browser](https://omarjmh.github.io/afterlight/)** · **[Try a formula](https://omarjmh.github.io/afterlight/#pendulum)** · [Install in an agent](QUICKSTART.md)
 
-**[Download the offline gallery](https://github.com/omarjmh/afterlight/releases/download/v0.1.0/Afterlight.html)** · [Install in an agent](QUICKSTART.md) · [All downloads](https://github.com/omarjmh/afterlight/releases/tag/v0.1.0)
+Afterlight turns a small JSON tool call into an interactive answer. The model describes the scene once. A local renderer draws it and handles every drag and keystroke, so adjusting a slider costs zero extra model calls or tokens.
+
+This is the entire star field request for both **Pi Roam** and the **Vercel TUI** viewer.
+
+```json
+{"scene":"sky","minutes":90}
+```
 
 ![Adjusting the exposure and moving the celestial pole changes the length and center of the star trails.](docs/star-trails.gif)
 
-Open the downloaded HTML in a browser. Drag the white pole, then choose **Save answer** to share just that scene with your settings. The gallery includes 20 examples and works offline.
+For a graph, the model supplies a formula, labels and a slider range. Try `2*pi*sqrt(x/9.81)` for a pendulum, then change it to `x^2`. The sandboxed arithmetic parser accepts numbers, `x`, `pi`, `sqrt`, parentheses and `+ - * / ^`. It builds an expression tree and never uses `eval`. Each new renderer can serve every integration that supports its scene.
+
+On the [live site](https://omarjmh.github.io/afterlight/#pendulum), select **Try a formula**, edit the expression and choose **Plot**. **Copy link** includes the formula and current slider value in the URL fragment. Anyone with that link can read the data. **Save answer** exports one interactive offline page. The [offline gallery](https://github.com/omarjmh/afterlight/releases/latest/download/Afterlight.html) contains 20 examples.
 
 ## Pick a starting point
 
 | I want to… | Start here |
 |---|---|
-| See controls in a Pi Roam conversation | [Download the plugin](https://github.com/omarjmh/afterlight/releases/download/v0.1.0/afterlight-roam.zip) and [install the unpacked folder](roam/README.md) |
-| Generate interactive HTML in Codex, Claude Code, Pi or OpenCode | [Download the portable skill](https://github.com/omarjmh/afterlight/releases/download/v0.1.0/intelligent-ui.zip) and [choose a skills directory](QUICKSTART.md#install-the-portable-skill) |
+| See controls in a Pi Roam conversation | [Download the plugin](https://github.com/omarjmh/afterlight/releases/latest/download/afterlight-roam.zip) and [install the extracted `afterlight` folder](roam/README.md) |
+| Move the celestial pole in a terminal | [Open the Vercel TUI viewer](tui/README.md) and use W, A, S and D |
+| Generate interactive HTML in Codex, Claude Code, Pi or OpenCode | [Download the portable skill](https://github.com/omarjmh/afterlight/releases/latest/download/intelligent-ui.zip) and [choose a skills directory](QUICKSTART.md#install-the-portable-skill) |
 | Adjust a chart in Pi CLI | [Load the extension](pi-extension/README.md) and type `/explore` |
 | Connect a local MCP client | [Start the stdio server](mcp/README.md). Compatible MCP Apps hosts can show a card. Text clients get a summary. |
-| Build an integration | [Download the kit](https://github.com/omarjmh/afterlight/releases/download/v0.1.0/afterlight-kit.zip) with source, tests and examples |
+| Build an integration | [Download the kit](https://github.com/omarjmh/afterlight/releases/latest/download/afterlight-kit.zip) with source, tests and examples |
 
 ## One example, two renderers
 
@@ -30,14 +39,16 @@ Or explore the same data in a [standalone terminal viewer](tui/README.md) built 
 
 ```sh
 npm ci --prefix tui --ignore-scripts --omit=optional
+node tui/cli.mjs tui/sky.json
+# Press q to quit before opening the graph.
 node tui/cli.mjs tui/pendulum.json
 ```
 
-Press **End** to move from one metre to four. The period doubles. Press **Esc** to quit.
+On the graph, press **End** to move from one metre to four. The period doubles. Press **Esc** to quit.
 
 ## How it works
 
-The model supplies a small data object. Afterlight validates the fields, parses a limited arithmetic language and renders the controls locally. Moving a slider makes no model request. Agents use their configured providers. A simple fact can stay plain text.
+Agents use their configured providers, including local models such as Qwen. Afterlight validates each scene before rendering. A simple fact can stay plain text.
 
 This is a **developer preview**. Models can skip a useful card or choose an incorrect formula. The sky and room are illustrations. Native controls vary by host. The [verification notes](QUICKSTART.md#what-we-tested) explain which checks used a real model and which used fixtures.
 
@@ -51,5 +62,7 @@ node --test --test-isolation=none tests/*.test.mjs
 ```
 
 Set `PI_CLI` to the Pi executable and `PLAYWRIGHT` to a Playwright package with Chromium installed to include the optional integration tests. The [Pi](pi-extension/README.md), [MCP](mcp/README.md) and [terminal](tui/README.md) guides cover the remaining checks.
+
+The GitHub Pages site adds link sharing to the gallery. From a checkout, rebuild it with `npm ci --prefix mcp` and `node site/build.mjs`. With Playwright available, run `node --test site/site.test.mjs`. GitHub Pages serves `docs/` on `main`. A custom link uses `#spec=` followed by `encodeURIComponent(JSON.stringify(spec))` for a [math scene](tui/pendulum.json).
 
 [MIT license](LICENSE)

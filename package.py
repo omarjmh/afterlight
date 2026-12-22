@@ -11,7 +11,7 @@ COMMON = [
                                   "runtime.js", "sky.js", "style.css")),
     *("core/" + file for file in ("index.mjs", "blocks.ts", "formula.ts", "prompts.mjs", "scene.mjs")),
     *(f"examples/{i:02}.jsonl" for i in range(1, 21)),
-    "tui/pendulum.json",
+    "tui/pendulum.json", "tui/sky.json",
 ]
 EXTRAS = [
     "QUICKSTART.md", "prepare-roam.mjs", "package.py",
@@ -22,7 +22,7 @@ EXTRAS = [
                                    "server.mjs", "server.test.mjs", "view.css", "view.js")),
     *("pi-extension/" + file for file in ("README.md", "index.ts", "test/provider.ts", "test/pty_test.py")),
     *("tui/" + file for file in ("README.md", "cli.mjs", "package.json", "package-lock.json",
-                                  "viewer.mjs", "viewer.test.mjs")),
+                                  "sky.mjs", "viewer.mjs", "viewer.test.mjs")),
     *("tests/" + file + ".test.mjs" for file in ("core", "gallery", "pi", "roam", "touch")),
 ]
 
