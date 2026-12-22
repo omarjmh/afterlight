@@ -18,7 +18,7 @@ pi-roam plugin install https://github.com/omarjmh/afterlight
 
 Or open **Plugins → Add plugin**, paste `https://github.com/omarjmh/afterlight`, choose **Look up**, review the source and select **Install**.
 
-Both paths use Git, Node.js and npm on the machine running Pi Roam. Plugins can access Pi data. Review the trust prompt and confirm only if you trust the source. Start a new chat and ask “How does wind change a wildfire?” [ZIP fallback and removal](roam/README.md).
+Start Pi Roam before installing. Both paths need Git, Node.js and npm on the Pi machine. If npm cannot reach its registry, use the linked ZIP fallback. Plugins can access Pi data. Review the trust prompt and confirm only if you trust the source. Start a new chat and ask “How does wind change a wildfire?” [ZIP fallback and removal](roam/README.md).
 
 ## More examples
 

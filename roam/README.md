@@ -8,7 +8,7 @@ Ask “How does wind change a wildfire?” Drag across the flames to reverse the
 pi-roam plugin install https://github.com/omarjmh/afterlight
 ```
 
-Or open **Plugins → Add plugin**, paste `https://github.com/omarjmh/afterlight`, select **Look up** and review the source before choosing **Install**. Both methods need Git, Node.js and npm on the server’s PATH.
+Or open **Plugins → Add plugin**, paste `https://github.com/omarjmh/afterlight`, select **Look up** and review the source before choosing **Install**. Start Pi Roam before installing. Both methods need Git, Node.js and npm on the server’s PATH.
 
 Use one installation method. If you installed from a folder, remove that source before installing from Git. Plugins can access Pi data. Review the trust prompt and confirm only if you trust the plugin.
 
@@ -16,7 +16,7 @@ Check `pi-roam plugin list` for `afterlight.answers` marked `on`. Start a new co
 
 ### From a ZIP
 
-Use this path if Pi cannot find npm. The plugin runs from the extracted folder.
+Use this path if Pi cannot find npm or reach the npm registry. The plugin runs from the extracted folder.
 
 1. Start Pi Roam. [Download afterlight-roam.zip](https://github.com/omarjmh/afterlight/releases/latest/download/afterlight-roam.zip) and extract it on the machine running Pi. Keep the extracted `afterlight` folder in a permanent location.
 2. Open a terminal **inside that folder** and run `pi-roam plugin install "$PWD"`. Confirm when prompted.
