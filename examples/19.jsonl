@@ -1,0 +1,6 @@
+{"type":"question","text":"How many 200 L barrels will a 60 m² roof fill at different rainfall depths? Assume no losses."}
+{"type":"text","text":"Each millimeter of rain gives 60 L, assuming 60 m² is the roof's horizontal footprint. Every 10 mm fills exactly 3 barrels."}
+{"type":"range","id":"x","label":"Rainfall depth","min":0,"max":100,"step":0.5,"value":10,"unit":"mm"}
+{"type":"value","label":"Collected water","expr":["*",60,"x"],"unit":"L","digits":0}
+{"type":"value","label":"Full barrels","expr":["floor",["/",["*",60,"x"],200]],"unit":"","digits":0}
+{"type":"value","label":"Water left over","expr":["-",["*",60,"x"],["*",200,["floor",["/",["*",60,"x"],200]]]],"unit":"L","digits":0}

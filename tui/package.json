@@ -1,0 +1,9 @@
+{
+  "name": "afterlight-terminal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "dependencies": { "tui": "0.5.3" },
+  "scripts": { "test": "node --test --test-isolation=none viewer.test.mjs" }
+}
