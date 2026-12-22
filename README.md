@@ -10,13 +10,17 @@ Afterlight turns a small JSON tool call into an interactive answer. The model de
 {"scene":"wildfire","wind":25}
 ```
 
-With Pi Roam running and Git, Node.js and npm on the server's PATH, install the plugin from GitHub.
+## Pi Roam
 
 ```sh
 pi-roam plugin install https://github.com/omarjmh/afterlight
 ```
 
-Review the trust prompt. Ask “How does wind change a wildfire?” in a new chat. [Installation, ZIP fallback and removal](roam/README.md).
+Or open **Plugins → Add plugin**, paste `https://github.com/omarjmh/afterlight`, choose **Look up**, review the source and select **Install**.
+
+Both paths use Git, Node.js and npm on the machine running Pi Roam. Plugins can access Pi data. Review the trust prompt and confirm only if you trust the source. Start a new chat and ask “How does wind change a wildfire?” [ZIP fallback and removal](roam/README.md).
+
+## More examples
 
 For star trails, change the scene and set the exposure in minutes.
 
@@ -34,7 +38,7 @@ On the [live site](https://omarjmh.github.io/afterlight/#pendulum), select **Try
 
 | I want to… | Start here |
 |---|---|
-| See controls in a Pi Roam conversation | [Download the plugin](https://github.com/omarjmh/afterlight/releases/latest/download/afterlight-roam.zip) and [install the extracted `afterlight` folder](roam/README.md) |
+| See controls in a Pi Roam conversation | [Install from GitHub](#pi-roam) or use the [standalone ZIP](roam/README.md#from-a-zip) |
 | Move the celestial pole in a terminal | [Open the Vercel TUI viewer](tui/README.md) and use W, A, S and D |
 | Generate interactive HTML in Codex, Claude Code, Pi or OpenCode | [Download the portable skill](https://github.com/omarjmh/afterlight/releases/latest/download/intelligent-ui.zip) and [choose a skills directory](QUICKSTART.md#install-the-portable-skill) |
 | Adjust a chart in Pi CLI | [Load the extension](pi-extension/README.md) and type `/explore` |
@@ -71,7 +75,7 @@ This is a **developer preview**. Models can skip a useful card or choose an inco
 Use Python 3 and Node.js 24. Running `python3 package.py` rebuilds the gallery, the Git plugin bundle in `roam/visual.js` and the three ZIPs. To run the core tests, install the DOM test dependency in a disposable checkout.
 
 ```sh
-npm install --no-save --package-lock=false --ignore-scripts linkedom@0.16.11
+npm install --no-save --package-lock=false --ignore-scripts --omit=dev --legacy-peer-deps linkedom@0.16.11
 node --test --test-isolation=none tests/*.test.mjs
 ```
 

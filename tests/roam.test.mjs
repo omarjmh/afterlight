@@ -29,13 +29,26 @@ describe('packaged Roam plugin', () => {
   after(() => { if (temp) rmSync(temp, { recursive: true, force: true }) })
 
   test('ships both facets, the shared validator and the complete renderer', async () => {
-    for (const name of ['plugin.json', 'plugin.ts', 'worker.ts', 'web.tsx', 'renderer.ts']) {
-      assert.equal(read(name), source('roam/' + name))
+    const manifest = JSON.parse(source('plugin.json'))
+    assert.equal(manifest.name, 'afterlight.answers')
+    assert.ok(manifest.title && manifest.description)
+    assert.equal(read('plugin.json'), source('plugin.json'))
+    assert.equal(read('plugin.ts'), source('plugin.ts'))
+    assert.equal(read('renderer.ts'), source('roam/renderer.ts'))
+    for (const name of ['worker.ts', 'web.tsx']) {
+      assert.match(source(name), /export default defineFacet/)
+      assert.match(read(name), /export default defineFacet/)
+      for (const [, path] of read(name).matchAll(/from "(\.[^"]+)"/g)) {
+        assert.match(path, /^\.\/[^/]+$/)
+        assert.ok(read(path))
+      }
     }
     assert.equal(read('prompts.mjs'), source('core/prompts.mjs'))
     assert.equal(read('shared.js'), source('validate.mjs'))
     assert.equal(source('roam/visual.js'), read('visual.js'), 'rebuild Git plugin with python3 package.py')
-    assert.deepEqual(JSON.parse(source('package.json')).chord.plugins, ['roam'])
+    const pkg = JSON.parse(source('package.json'))
+    assert.equal(pkg.chord, undefined)
+    assert.deepEqual(pkg.peerDependencies, JSON.parse(read('package.json')).peerDependencies)
     const visual = await import(pathToFileURL(file('visual.js')))
     assert.equal(typeof visual.answer, 'function')
     assert.equal(typeof visual.restore, 'function')

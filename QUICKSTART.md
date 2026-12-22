@@ -9,7 +9,7 @@
 | Where | First step | What appears |
 |---|---|---|
 | Browser | Open Afterlight.html | 21 offline examples, including text-only answers |
-| Pi Roam 1.10 | [Install from GitHub or an extracted ZIP](roam/README.md) | An inline wildfire, sky, sunlit room or graph |
+| Pi Roam 1.10 | [Use the Git URL in the CLI or Add plugin, or install an extracted ZIP](roam/README.md) | An inline wildfire, sky, sunlit room or graph |
 | Pi CLI 1.9.1 | From this folder run `pi -e "$PWD/pi-extension/index.ts"` | A chart in chat. Type **/explore** and use arrow keys. Esc returns to chat. |
 | Codex, Claude Code, OpenCode, Pi, DeepSeek Harness | Install the skill below | An HTML file you can open locally |
 | An MCP Apps client that can launch local servers | [Connect the local server](mcp/README.md) | A card in compatible hosts. Other clients receive a text summary. |
