@@ -41,7 +41,10 @@ function snapshot() {
   const restore=';restore('+JSON.stringify(inputs)+','+(pole||'null')+')'
   const calls=examples[index].map(block=>'accept('+JSON.stringify(block).replaceAll('<','\\u003c')+')').join(';')
   const bootstrap='<script>'+document.querySelector('script').textContent+'<\/script>'
-  const source='<!doctype html><html lang="en">'+document.head.outerHTML+'<body><header>'+document.querySelector('.brand').outerHTML+'</header><main></main>'+bootstrap+'<script>'+calls+restore+'<\/script></body></html>'
+  const head=document.head.cloneNode(true)
+  const title=head.querySelector('title')
+  if(title) title.textContent='Afterlight'
+  const source='<!doctype html><html lang="en">'+head.outerHTML+'<body><header>'+document.querySelector('.brand').outerHTML+'</header><main></main>'+bootstrap+'<script>'+calls+restore+'<\/script></body></html>'
   return source
 }
 document.querySelector('#save').onclick=()=>{

@@ -4,7 +4,7 @@ type Tree = number | "x" | ["sqrt", Tree] | [string, Tree, Tree];
 
 export function formulaTree(source: unknown): Tree {
 	if (typeof source !== "string" || source.length > 200) throw Error("Invalid formula");
-	const tokens = source.match(/(?:\d*\.)?\d+|[a-z]+|[^\s]/gi) ?? [];
+	const tokens: string[] = source.match(/(?:\d*\.)?\d+|[a-z]+|[^\s]/gi) ?? [];
 	let index = 0;
 	const at = () => tokens[index];
 	function take(symbol: string) {

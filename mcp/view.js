@@ -2,7 +2,7 @@
 import { App } from '@modelcontextprotocol/ext-apps'
 import { blocksFor, calc, format } from '../core/index.mjs'
 
-const app = new App({ name: 'Afterlight', version: '0.3.0' }, {})
+const app = new App({ name: 'Afterlight', version: '0.3.1' }, {})
 const main = document.querySelector('main')
 let displayed
 function unavailable() {

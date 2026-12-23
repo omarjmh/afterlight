@@ -52,6 +52,21 @@ test('share a local formula, revisit it and recover from malformed links', async
   await page.goto('file://' + path)
   assert.equal(await page.inputValue('main input'), '10')
   assert.equal(await page.locator('#share').count(), 0)
+  const injected = {
+    scene: 'math', label: '</title><b id=xss>HIT</b>', unit: '', min: 1, max: 10, step: 1, value: 1,
+    result: 'y', resultUnit: '', digits: 1, formula: 'x'
+  }
+  await page.goto(base + '#spec=' + encodeURIComponent(JSON.stringify(injected)))
+  const safeDownload = page.waitForEvent('download')
+  await page.click('#save')
+  const safeSaved = await safeDownload
+  const safePath = (await safeSaved.path()) + '.html'
+  await safeSaved.saveAs(safePath)
+  const safeHtml = readFileSync(safePath, 'utf8')
+  assert.match(safeHtml.slice(0, safeHtml.indexOf('<body>')), /<title>Afterlight<\/title>/)
+  await page.goto('file://' + safePath)
+  assert.equal(await page.locator('#xss').count(), 0)
+  assert.equal(await page.innerText('main h1'), '</title><b id=xss>HIT</b> and y')
   await page.goto(shared)
   await page.click('#edit')
   await page.fill('#formula', '1/(x-2)')

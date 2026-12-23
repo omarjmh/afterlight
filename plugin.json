@@ -1,7 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
   "name": "afterlight.answers",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "title": "Afterlight",
   "description": "Explore a question with a chart, a wildfire, a night sky or a sunlit room inside the conversation.",
   "requires": ["pi.harness", "pi.transcript"]

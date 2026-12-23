@@ -26,7 +26,7 @@ async function view() {
 <main></main><script>${script}</script></body></html>`
 }
 
-const server = new McpServer({ name: 'afterlight', version: '0.3.0' }, { instructions })
+const server = new McpServer({ name: 'afterlight', version: '0.3.1' }, { instructions })
 const ui = { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } }
 let html
 registerAppResource(server, 'Interactive answer', resourceUri, { _meta: { ui } }, async () => ({

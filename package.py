@@ -17,6 +17,7 @@ COMMON = [
 EXTRAS = [
     "QUICKSTART.md", "prepare-roam.mjs", "package.py",
     "plugin.json", "plugin.ts", "web.tsx", "worker.ts", "tsconfig.json",
+    "src/calc.d.ts", "validate.d.mts", "core/prompts.d.mts",
     *("roam/" + file for file in ("README.md", "calc.d.ts", "inline.css", "package.json",
                                     "offer.ts", "renderer.ts", "shared.d.ts",
                                     "tsconfig.json", "visual.d.ts")),

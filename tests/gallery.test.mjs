@@ -41,6 +41,17 @@ test('all first answers validate and reopen offline as single answers',()=>{
   }
 })
 
+test('offline export resets head title so markup in a question cannot break out',()=>{
+  const {run}=page()
+  const payload='</title><b id="injected">M</b>'
+  run(`examples[0][0].text=${JSON.stringify(payload)};show(0)`)
+  const exported=run('snapshot()')
+  assert.doesNotMatch(exported.slice(0,exported.indexOf('<body>')),/<b id="injected">/i)
+  const copy=page(exported)
+  assert.equal(copy.$('#injected'),null)
+  assert.equal(copy.$('main h1').textContent,payload)
+})
+
 test('a late plot and value honor an earlier edit without remounting the slider',()=>{
   const {run,$,slide,next}=page()
   run('show(8,true)')
